@@ -4,14 +4,14 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('pageshow',()=>scrollTo(0,0));
 scrollTo(0,0);
 // Section heights of the Figma deck (frame 1592:2466, 1942px wide), exported to assets/about/NN.webp.
-const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1032,429,1080,1272,360,1080,1080,1080,1080,1080,891,1031,446,1080,1080,1080,1080,1162,420,1080,1131,1080,1080,978,1188,410,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,463,1080,1157,1157,1157,1157,1157,1080,1080,1080,1135,1141,447,1177,632];
+const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1160,429,1191,1272,360,1080,1080,1080,1080,1080,891,1031,446,1080,1080,1080,1080,1162,420,1080,1131,1080,1080,978,1188,410,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,463,1080,1157,1157,1157,1157,1157,1080,1080,1080,1135,1141,447,1177,632];
 const CHAPTERS={0:'Cover',1:'Background',5:'About IVE',14:'Concept',25:'Wild Bird',31:'Design Plan',38:'Main Story',49:'Promotion',61:'Credit'};
 const CARD=[32,33];                 // Figma 88 → 89: the left card moves to the centre and gets the sticker
 const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned page by page
 const SPREADS=BOOK[1]-BOOK[0]+1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),deck=$('#deck'),bar=$('#bar'),fill=$('#progress b');
-const V='19'; // bump when assets/about is rebuilt
+const V='20'; // bump when assets/about is rebuilt
 const src=i=>`assets/about/${String(i).padStart(2,'0')}.webp?v=${V}`;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
@@ -25,10 +25,15 @@ const backOut=t=>{const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2;};
 const BG=window.ABOUT_BG||[];
 const pad=i=>String(i).padStart(2,'0');
 const col=(i,k)=>BG[i]?'#'+BG[i][k]:'#eceef1';
-const bgOf=(i,h='100%',w='var(--col)')=>`url(assets/about/bg/${pad(i)}.webp?v=15) center/max(100%, ${w} * 3040 / 1942) ${h} no-repeat`;
+const bgOf=(i,h='100%',w='var(--col)')=>`url(assets/about/bg/${pad(i)}.webp?v=16) center/max(100%, ${w} * 3040 / 1942) ${h} no-repeat`;
 
 const VIDEOS=window.ABOUT_VIDEOS||[],videoEls=[];
 const BUILD=window.ABOUT_BUILD||{};
+// Plain (unpinned) slides that build from named layers in their own order while they scroll up:
+// t is the part of the slide's reveal (0→1) a layer takes, fx how it comes in (see fxStyle).
+const STEP={
+ 10:{b1:{fx:'rise',t:[0,.26]},a1:{fx:'drop',t:[.24,.38]},b2:{fx:'rise',t:[.36,.62]},a2:{fx:'drop',t:[.6,.74]},b3:{fx:'rise',t:[.72,.98]}},
+};
 const marks={};
 function slide(i){
  const s=document.createElement('section');
@@ -37,18 +42,20 @@ function slide(i){
  const img=new Image();img.alt='';img.decoding='async';img.style.aspectRatio=`1942/${H[i]}`;
  // Plain slides with separable elements (ABOUT_BUILD): the empty frame comes up first, then
  // its elements settle in one after another, like a quiet slide build.
- const build=!reduced&&BUILD[i];
+ const step=!reduced&&STEP[i]&&(window.ABOUT_FX||{})[i];
+ const build=!reduced&&(step||BUILD[i]);
  const file=n=>`assets/about/fx/${pad(i)}-${n}.webp?v=${V}`;
  const first=build?file('base'):src(i);
  if(i<3)img.src=first;else img.dataset.src=first;
  const frame=document.createElement('div');frame.className='frame';frame.append(img);
  if(build){
    s.classList.add('build');const els=[];
-   for(const L of BUILD[i]){
-     if(L.n==='base')continue;
+   for(const L of step||BUILD[i]){
+     if(L.n==='base'||(step&&!(L.n in STEP[i])))continue;
      const im=new Image();im.className='el';im.alt='';im.decoding='async';
      if(i<3)im.src=file(L.n);else im.dataset.src=file(L.n);
      im.style.cssText=`left:${L.x/19.42}%;top:${L.y/H[i]*100}%;width:${L.w/19.42}%`;
+     if(step)im._o=STEP[i][L.n];
      frame.append(im);els.push(im);
    }
    s._els=els;
@@ -96,18 +103,18 @@ const FX=window.ABOUT_FX||{};
 const seq=(names,a,b,fx)=>{const step=(b-a)/names.length;return Object.fromEntries(names.map((k,j)=>[k,{fx,t:[a+step*j,Math.min(b,a+step*(j+1.7))]}]));};
 const range=(p,n)=>Array.from({length:n},(_,j)=>p+(j+1));
 const HOLD={
- 8:{len:170,L:{line1:{fx:'wipe',t:[.02,.46]},line2:{fx:'wipe',t:[.5,.94]},...seq(range('i',5),.04,.46,'rise'),...seq(['i6','i7','i8','i9','i10'],.52,.94,'rise')}},
- 10:{len:110,L:{b1:{fx:'rise',t:[0,.16]},a1:{fx:'drop',t:[.18,.3]},b2:{fx:'rise',t:[.32,.48]},a2:{fx:'drop',t:[.5,.62]},b3:{fx:'rise',t:[.64,.8]}}},
- 15:{len:90,L:{arrow:{fx:'slide',t:[.08,.36]},right:{fx:'rise',t:[.4,.72]}}},
+ 3:{len:120,L:{card1:{fx:'rise',t:[.02,.22]},card2:{fx:'rise',t:[.2,.4]},photo:{fx:'sweep',t:[.44,.72]},ive:{fx:'land',t:[.74,.94]},head:{fx:'none'}}},
+ 8:{len:150,L:{line1:{fx:'wipe',t:[.02,.46]},line2:{fx:'wipe',t:[.5,.94]},...seq(range('i',5),.04,.46,'rise'),...seq(['i6','i7','i8','i9','i10'],.52,.94,'rise')}},
+ 15:{len:110,L:{left:{fx:'rise',t:[.08,.34]},arrow:{fx:'slide',t:[.38,.56]},right:{fx:'rise',t:[.6,.88]}}},
  20:{len:130,merge:21,shade:[.06,.5],L:{head:{fx:'none'},text:{fx:'rise',t:[.46,.76]}}},
  23:{len:100,fill:true,L:{arrow:{fx:'drop',t:[0,.24]},text:{fx:'rise',t:[.26,.52]},hl:{fx:'wipe',t:[.56,.86]}}},
- 24:{len:200,fill:true,halo:true,L:{card:{fx:'emph',t:[0,.62]}}},
+ 24:{len:160,fill:true,halo:true,L:{card:{fx:'emph',t:[0,.62]}}},
  26:{len:130,L:{phone:{fx:'rise',t:[0,.14],move:[.2,.52],dx:576},line:{fx:'wipe',t:[.5,.66]},box:{fx:'rise',t:[.62,.84]}}},
  29:{len:130,L:{arrow:{fx:'drop',t:[0,.2]},chip:{fx:'pop',t:[.2,.32]},text:{fx:'rise',t:[.28,.5]},h1:{fx:'wipe',t:[.52,.66]},h2:{fx:'wipe',t:[.66,.78]},h3:{fx:'wipe',t:[.78,.9]}}},
  30:{len:140,L:{comments:{fx:'rise',t:[0,.12],move:[.16,.5],dx:476},arrow:{fx:'slide',t:[.46,.6]},chip:{fx:'pop',t:[.58,.68]},text:{fx:'rise',t:[.62,.76]},h1:{fx:'wipe',t:[.74,.83]},h2:{fx:'wipe',t:[.82,.9]},h3:{fx:'wipe',t:[.89,.97]}}},
  34:{len:140,L:{title:{fx:'rise',t:[0,.14]},lphoto:{fx:'fade',t:[.14,.4]},card1:{fx:'rise',t:[.2,.38]},plus:{fx:'pop',t:[.42,.54]},rphoto:{fx:'fade',t:[.56,.82]},card2:{fx:'rise',t:[.6,.78]},top:{fx:'none'}}},
  36:{len:110,L:{c1:{fx:'rise',t:[0,.26]},c2:{fx:'rise',t:[.3,.56]},c3:{fx:'rise',t:[.6,.86]}}},
- 62:{len:180,L:{...seq(range('g',8),0,.5,'rise'),...seq(range('c',8),.56,.94,'fade')}},
+ 62:{len:200,L:{trunk:{fx:'grow',t:[0,.08]},rail:{fx:'spread',t:[.08,.18]},br:{fx:'grow',t:[.18,.25]},...seq(range('g',8),.26,.6,'rise'),...seq(range('c',8),.64,.94,'fade')}},
 };
 const held=[];
 function holdScene(i){
@@ -145,7 +152,7 @@ for(let i=0;i<H.length;i++){
 // Top and bottom margins of the designed background.
 for(const [k,[c,h]] of Object.entries(window.ABOUT_BG_ENDS||{})){
  const b=document.createElement('div');b.className='band';b.style.setProperty('--h',h);
- b.style.background=k==='end'?`linear-gradient(${col(H.length-1,2)},#${c})`:`url(assets/about/bg/${k}.webp?v=15) center/max(100%, var(--col) * 3040 / 1942) 100% no-repeat,#${c}`;
+ b.style.background=k==='end'?`linear-gradient(${col(H.length-1,2)},#${c})`:`url(assets/about/bg/${k}.webp?v=16) center/max(100%, var(--col) * 3040 / 1942) 100% no-repeat,#${c}`;
  k==='top'?deck.prepend(b):deck.append(b);
 }
 
@@ -166,6 +173,15 @@ if($('#cardScene')){
 
 // Gradient slides fill the screen with their (stretched) background slice instead of edge colours.
 for(const sc of held)sc.d.fill?sc.pin.style.background=`${bgOf(sc.i,'100%','var(--sw)')},${col(sc.i,0)}`:sceneBg(sc.pin,sc.i);
+// Frames 22-24 run one long gradient (black → blue, then into the light grey of 25). It is drawn
+// on the sections themselves, so it flows on through the held scenes without steps or seams.
+const GRAD=window.ABOUT_GRAD||{};
+if(GRAD[22])for(const el of deck.children){
+ const i=+el.dataset.i;if(!(i in GRAD))continue;
+ const stops=i===24?[GRAD[24][0]+' 50%',col(25,1).slice(1)]:GRAD[i];
+ el.style.background=`linear-gradient(${stops.map(c=>'#'+c).join(',')})`;
+ const pin=el.querySelector('.pin');if(pin)pin.style.background='none';
+}
 const heldLoader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const im of e.target.querySelectorAll('img[data-src]')){im.src=im.dataset.src;delete im.dataset.src;}heldLoader.unobserve(e.target);}},{rootMargin:'250% 0px'});
 held.forEach(sc=>heldLoader.observe(sc.el));
 // Images load a couple of screens ahead of the reader.
@@ -190,8 +206,9 @@ function reveal(){
 }
 // Element j of n fades in with a short rise over its own slice of q; the starts are staggered.
 function drawBuild(s,q){
- const els=s._els;if(!els)return;
+ const els=s._els;if(!els||!els.length)return;
  const n=els.length,span=n>1?.55:0,dur=1-span;
+ if(els[0]._o){const k=(s.querySelector('.frame').clientWidth||971)/1942;for(const el of els)fxStyle(el,el._o,q,k);return;}
  els.forEach((el,j)=>{
    const t=easeOut(seg(q,span*j/Math.max(1,n-1),span*j/Math.max(1,n-1)+dur));
    el.style.opacity=t.toFixed(3);el.style.transform=t>=1?'':`translateY(${((1-t)*28).toFixed(1)}px)`;
@@ -265,24 +282,33 @@ function goPage(dir){
 }
 if(book){book.querySelector('.next').onclick=()=>goPage(1);book.querySelector('.prev').onclick=()=>goPage(-1);}
 
+// One layer at progress p of its scene: how it comes in (k = stage px per Figma px).
+function fxStyle(im,o,p,k){
+ if(o.fx==='none')return;
+ const e=seg(p,o.t[0],o.t[1]),v=easeOut(e);
+ let op=v,tx=0,ty=0,sc_=1,clip='none',blur=0;
+ if(o.fx==='rise')ty=(1-v)*40*k;
+ else if(o.fx==='drop')ty=-(1-v)*36*k;
+ else if(o.fx==='slide')tx=-(1-v)*70*k;
+ else if(o.fx==='pop'){op=clamp(e*2.5);sc_=.6+.4*backOut(e);}
+ else if(o.fx==='wipe'){op=e>0?1:0;clip=`inset(-2% ${((1-v)*100).toFixed(2)}% -2% 0)`;}
+ else if(o.fx==='emph'){op=clamp(e*1.8);sc_=.62+.38*backOut(e);ty=(1-v)*70*k;blur=(1-v)*18;}
+ // a line drawn downwards / outwards from its centre
+ else if(o.fx==='grow'){op=e>0?1:0;clip=`inset(0 0 ${((1-v)*100).toFixed(2)}% 0)`;}
+ else if(o.fx==='spread'){op=e>0?1:0;const g=((1-v)*50).toFixed(2);clip=`inset(-50% ${g}% -50% ${g}%)`;}
+ // a picture laid down across the frame, left to right, settling as it goes
+ else if(o.fx==='sweep'){const w=inOut(e);op=e>0?1:0;clip=`inset(0 ${((1-w)*100).toFixed(2)}% 0 0)`;}
+ // set down on top: a touch larger and soft, then in place
+ else if(o.fx==='land'){op=clamp(e*1.6);sc_=1.3-.3*backOut(e);blur=(1-v)*10;}
+ if(o.move)tx+=o.dx*k*(1-inOut(seg(p,o.move[0],o.move[1])));
+ im.style.opacity=op.toFixed(3);
+ im.style.transform=tx||ty||sc_!==1?`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc_.toFixed(4)})`:'none';
+ im.style.clipPath=clip;
+ im.style.filter=blur>.2?`blur(${(blur*k*2).toFixed(1)}px)`:'none';
+}
 function drawHeld(sc,p){
  const k=sc.stage.clientWidth/1942;
- for(const [im,o] of sc.layers){
-   if(o.fx==='none')continue;
-   const e=seg(p,o.t[0],o.t[1]),v=easeOut(e);
-   let op=v,tx=0,ty=0,sc_=1,clip='none',blur=0;
-   if(o.fx==='rise')ty=(1-v)*40*k;
-   else if(o.fx==='drop')ty=-(1-v)*36*k;
-   else if(o.fx==='slide')tx=-(1-v)*70*k;
-   else if(o.fx==='pop'){op=clamp(e*2.5);sc_=.6+.4*backOut(e);}
-   else if(o.fx==='wipe'){op=e>0?1:0;clip=`inset(-2% ${((1-v)*100).toFixed(2)}% -2% 0)`;}
-   else if(o.fx==='emph'){op=clamp(e*1.8);sc_=.62+.38*backOut(e);ty=(1-v)*70*k;blur=(1-v)*18;}
-   if(o.move)tx+=o.dx*k*(1-inOut(seg(p,o.move[0],o.move[1])));
-   im.style.opacity=op.toFixed(3);
-   im.style.transform=tx||ty||sc_!==1?`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc_.toFixed(4)})`:'none';
-   im.style.clipPath=clip;
-   im.style.filter=blur>.2?`blur(${(blur*k*2).toFixed(1)}px)`:'none';
- }
+ for(const [im,o] of sc.layers)fxStyle(im,o,p,k);
  if(sc.shade)sc.shade.style.opacity=smooth(seg(p,sc.d.shade[0],sc.d.shade[1])).toFixed(3);
  if(sc.halo)sc.halo.style.opacity=(smooth(seg(p,.18,.58))*(1-.45*seg(p,.72,1))).toFixed(3);
 }
