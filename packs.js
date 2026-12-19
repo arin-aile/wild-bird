@@ -10,8 +10,7 @@
  const sheets=[
  [['letter',146,70,246,74,-1],['91533',357,74,122,52,6],['b10d0',73,224,139,151,141],['swing',224,224,76,151,5],['bottle',368,222,58,120,6],['23aee',69,393,120,108],['0ae43',218,394,126,110,43.5],['70da9',367,394,120,101]],
  [['bf7ee',75,93,112,137,0],['stethoscope',223,95,86,132],['ebb0c',365,99,146,126,2],['bow',75,257,115,112],['f8d12',233,254,84,148,-8],['c3d8f',362,243,110,109],['jar',78,397,73,103],['music',220,395,121,119],['soccer',367,397,106,143]],
- [['flask',66,85,83,135],['crown',217,73,114,80],['whisk',360,78,99,98],['bandage',69,238,114,52],['telescope',209,238,138,142],['house',366,227,114,110],['cap',65,393,114,84],['medal',211,392,67,114],['phones',368,391,114,97]],
- [['chef',80,108,127,111],['wand',217,112,90,171],['quill',359,112,119,145],['35326',106,327,153,142],['6a078',309,323,137,132],['adf59',216,427,154,74]]
+ [['flask',66,85,83,135],['crown',217,73,114,80],['whisk',360,78,99,98],['bandage',69,238,114,52],['telescope',209,238,138,142],['house',366,227,114,110],['cap',65,393,114,84],['medal',211,392,67,114],['phones',368,391,114,97]]
  ];
  const sizes={letter:172,music:120,soccer:110,stethoscope:146,telescope:137,chef:131,wand:157,crown:128,bow:88,cap:132,phones:155,medal:121,bandage:86,whisk:124,house:98,quill:133,flask:105,jar:98,swing:133,bottle:104};
  const pending=new Map();
@@ -46,7 +45,7 @@
  <button id="packClose" aria-label="스티커 팩 닫기"></button>
  <div id="pieces"></div>
  <footer><span>누르거나 사진으로 끌어 놓기</span><button id="undoPiece">되돌리기</button>
- <button id="prevSheet" aria-label="이전 스티커"><img src="assets/prev.svg" alt=""></button><span id="count" aria-live="polite"></span><button id="nextSheet" aria-label="다음 스티커"><img src="assets/next.svg" alt=""></button></footer>
+ <button id="prevSheet" aria-label="이전 스티커"><img src="assets/prev.svg?v=2" alt=""></button><span id="count" aria-live="polite"></span><button id="nextSheet" aria-label="다음 스티커"><img src="assets/next.svg" alt=""></button></footer>
  </section><button id="discard" aria-label="선택한 스티커 삭제" hidden>×</button>`;
  $('stage').append(ui);
  const sheet=$('sheet'),launch=$('packOpen'),remove=$('discard'),undo=$('undoPiece');
@@ -177,6 +176,7 @@
  current=i;
  const grid=$('pieces'),entries=sheets[i].map(([key])=>[key,names[key]]);
  $('count').textContent=i+1;
+ $('prevSheet').disabled=i===0;$('nextSheet').disabled=i===sheets.length-1;
  const cells=entries.map(()=>document.createElement('button'));
  cells.forEach(b=>{b.disabled=true;b.textContent=''});
  grid.replaceChildren(...cells);
@@ -197,8 +197,8 @@
  }
  worker();worker();
  }
- $('prevSheet').onclick=()=>show((current+sheets.length-1)%sheets.length);
- $('nextSheet').onclick=()=>show((current+1)%sheets.length);
+ $('prevSheet').onclick=()=>current>0&&show(current-1);
+ $('nextSheet').onclick=()=>current<sheets.length-1&&show(current+1);
  sheet.querySelector('.tab').onclick=close;
  launch.onclick=()=>{show(current);toggleSheet(true);notice('')};
  $('packClose').onclick=close;

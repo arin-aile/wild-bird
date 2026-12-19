@@ -22,15 +22,17 @@
  }
  skip.hidden=still;
  skip.onclick=finish;
+ // Page-turn sound (assets/page-turn.mp3), decoded once the visitor opens the diary.
+ const turnSound=fetch('assets/page-turn.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+ let turnBuffer;
  function rustle(){
- if(!ac)return;
- const b=ac.createBuffer(1,ac.sampleRate*.54,ac.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=(Math.random()-.5)*.09*Math.sin(Math.PI*i/d.length)**2;
- const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=b;f.type='bandpass';f.frequency.value=850;f.frequency.exponentialRampToValueAtTime(3100,ac.currentTime+.5);n.connect(f).connect(ac.destination);n.start();
+ if(!ac||!turnBuffer)return;
+ const n=ac.createBufferSource();n.buffer=turnBuffer;n.connect(ac.destination);n.start();
  }
  open.onclick=()=>{
  if(reduced)return finish();
  try{ac=new AudioContext()}catch{}
+ turnSound.then(b=>b&&ac?.decodeAudioData(b.slice(0))).then(x=>{if(x)turnBuffer=x}).catch(()=>{});
  open.hidden=true;turn=performance.now();rafId=requestAnimationFrame(frame);
  };
  const smooth=t=>clamp(t)**2*(3-2*clamp(t));
@@ -55,7 +57,8 @@
  else{print(logo,362.7,347.7,578.5,167.8);print(bird,411.3,176.3,165.8,140.3)}
  });
  }
- function prepare([bird,logo,edgeL,edgeR,edgeMobile,...photos]){
+ function prepare([bird,logo,edgeL,edgeR,edgeMobile,...rest]){
+ const photos=rest.slice(0,spreads.length),pcSpreads=rest.slice(spreads.length);
  mode=mobile;
  // Capture the real input spread, including the original binding and leather.
  const base=surface(1920,1080,c=>{
@@ -64,7 +67,8 @@
  });
 
  // Per-frame Figma crop, with independent transforms on the two facing pages.
- const pages=photos.map((im,i)=>surface(mobile?675:1148,mobile?574:675,c=>{
+ // PC: the left and right pages exactly as designed in Figma (2x renders, story/pc). Mobile: Figma crop of the photo.
+ const pages=!mobile?pcSpreads:photos.map((im,i)=>surface(mobile?675:1148,mobile?574:675,c=>{
  c.fillStyle='#faf9f6';c.fillRect(0,0,c.canvas.width,c.canvas.height);
  if(mobile)c.scale(675/269,574/229);
  framing[2*i+Number(mobile)].forEach(([x,y,w,h,layers],side)=>{
@@ -77,10 +81,11 @@
  c.restore();
  });
  }));
- const half=(page,l)=>surface(574,675,c=>{
- c.beginPath();c.roundRect(0,0,574,675,7);c.clip();
+ const k=mobile?1:2;
+ const half=(page,l)=>surface(574*k,675*k,c=>{
+ c.scale(k,k);c.beginPath();c.roundRect(0,0,574,675,7);c.clip();
  if(mobile){c.save();c.translate(0,675);c.rotate(-Math.PI/2);c.drawImage(page,0,0);c.restore()}
- else c.drawImage(page,l?0:-574,0);
+ else c.drawImage(page,l?0:-574,0,1148,675);
  for(const y of rows){
  c.globalCompositeOperation='destination-out';c.beginPath();
  c.arc(l?540:34,y-220,9,0,7);
@@ -119,7 +124,7 @@
  const i=Math.min(right.length,Math.floor(t)),u=t-i,p=smooth(u+.07*Math.sin(Math.PI*u)**2);
  if(still){
  g.drawImage(base,0,0);
- g.drawImage(left[preview-1],376,220);g.drawImage(right[preview-1],970,220);
+ g.drawImage(left[preview-1],376,220,574,675);g.drawImage(right[preview-1],970,220,574,675);
  g.drawImage(assets['c1576.png'],908,301,106,514);return;
  }
  if(t<=0){
@@ -130,14 +135,14 @@
  document.body.classList.toggle('landing',mobile?i>0:i===right.length);
  if(i===right.length){
 
- g.drawImage(left[i-1],376,220);
+ g.drawImage(left[i-1],376,220,574,675);
  flip(right[i-1],art.end,970,220,574,675,p,false);
  }else{
  g.save();if(i===0){g.beginPath();g.rect(959,0,961,1080);g.clip()}
  if(!mobile||i===0)g.drawImage(base,0,0);g.restore();
- if(i>0)g.drawImage(left[i-1],376,220);
+ if(i>0)g.drawImage(left[i-1],376,220,574,675);
 
- g.drawImage(right[i],970,220);
+ g.drawImage(right[i],970,220,574,675);
  if(i===0&&p>.35){g.save();g.beginPath();g.rect(960,220,80,675);g.clip();g.drawImage(assets["c1576.png"],908,301,106,514);g.restore()}
  if(i===0){
 flip(cover,art.inside,960,197,696,724,p,true);
@@ -171,7 +176,7 @@ flip(cover,art.inside,960,197,696,724,p,true);
  open.style.fontSize=Math.max(mobile?10:12,(mobile?9.934:18.38)*scale)+'px';
  art=prepare(images);
  art.end=blankLeft;
- art.inside=surface(696,724,c=>{c.drawImage(art.base,264,197,696,724,0,0,696,724);c.drawImage(art.left[0],112,23)});
+ art.inside=surface(696,724,c=>{c.drawImage(art.base,264,197,696,724,0,0,696,724);c.drawImage(art.left[0],112,23,574,675)});
  }
  // Two banks of backlit vapor, with a separate wisp layer at a different depth.
  function cloudBank(seed,thin){
@@ -248,7 +253,7 @@ flip(cover,art.inside,960,197,696,724,p,true);
  ready.disconnect();
  if(!ended){layout();clock=performance.now();rafId=requestAnimationFrame(frame)}
  });
- Promise.all(['cover-bird.png','cover-logo.svg','story/edge0.png','story/edge1.png','story/edge2.png',...spreads.map(([id])=>'story/'+id+'.png')].map(f=>imageLoad('assets/'+f))).then(result=>{
+ Promise.all(['cover-bird.png','cover-logo.svg','story/edge0.png','story/edge1.png','story/edge2.png',...spreads.map(([id])=>'story/'+id+'.png'),...spreads.map(([id])=>'story/pc/'+id+'.webp')].map(f=>imageLoad('assets/'+f))).then(result=>{
  if(ended)return;images=result;
  if(!ended&&!reduced&&!still)banks=[53,81,96,121].map((seed,i)=>cloudBank(seed,i>1));
  if(ended)return;

@@ -5,6 +5,7 @@
 #packOpen::before,.tab::before{content:"";position:absolute;left:-107px;top:-86px;width:278px;height:394px;transform:rotate(90deg);background:url(assets/tab-texture.png) center/cover;mix-blend-mode:multiply;z-index:-1;pointer-events:none}
 #packOpen:hover,.tab:hover{filter:brightness(.91)}
 #prevSheet img{transform:rotate(180deg)}
+#prevSheet:disabled,#nextSheet:disabled{opacity:.3;cursor:default}
 #sheet .tab{clip-path:inset(-5px -5px 0 -5px);box-shadow:0 2px 4px #00000040}
 #sheet{--rest:rotate(-1.5deg);position:absolute;left:410px;top:245px;width:487px;height:616px;background:#fbf9f4 url(assets/figma/a79c4.png) 19% 50%/310% 160%;box-shadow:1px 2px 4px #18171326;transform:var(--rest)}
 .tab{left:-23px;top:124px}

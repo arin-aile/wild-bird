@@ -1,5 +1,8 @@
 (()=>{
 'use strict';
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('pageshow',()=>scrollTo(0,0));
+scrollTo(0,0);
 // Section heights of the Figma deck (frame 1592:2466, 1942px wide), exported to assets/about/NN.webp.
 const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1032,347,1080,1080,360,1080,1080,1080,1080,1080,891,1031,347,1080,1080,1080,1080,1080,347,1080,1131,1080,1080,978,1080,347,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,350,1080,1080,1080,1080,1080,1080,1080,1080,1080,1080,1080,347,1177,632];
 const CHAPTERS={0:'Cover',1:'Background',5:'About IVE',14:'Concept',25:'Wild Bird',31:'Design Plan',38:'Main Story',49:'Promotion',61:'Credit'};
