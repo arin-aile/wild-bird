@@ -100,3 +100,7 @@ button:focus-visible{outline:1px solid #8fb8ef;outline-offset:3px}
 html.auto,html.auto *{cursor:none}
 html.auto body{transition:opacity .9s ease}
 html.auto.fading body{opacity:0}
+
+/* Plain slides built element by element (about.js drawBuild): positions in % of the frame. */
+.slide.build .el{position:absolute;max-width:none;opacity:0;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.slide.build .el{opacity:1;transform:none}}

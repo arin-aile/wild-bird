@@ -4,19 +4,20 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('pageshow',()=>scrollTo(0,0));
 scrollTo(0,0);
 // Section heights of the Figma deck (frame 1592:2466, 1942px wide), exported to assets/about/NN.webp.
-const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1032,347,1080,1080,360,1080,1080,1080,1080,1080,891,1031,347,1080,1080,1080,1080,1080,347,1080,1131,1080,1080,978,1080,347,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,350,1080,1080,1080,1080,1080,1080,1080,1080,1080,1080,1080,347,1177,632];
+const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1032,429,1080,1272,360,1080,1080,1080,1080,1080,891,1031,446,1080,1080,1080,1080,1162,420,1080,1131,1080,1080,978,1188,410,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,463,1080,1157,1157,1157,1157,1157,1080,1080,1080,1135,1141,447,1177,632];
 const CHAPTERS={0:'Cover',1:'Background',5:'About IVE',14:'Concept',25:'Wild Bird',31:'Design Plan',38:'Main Story',49:'Promotion',61:'Credit'};
 const CARD=[32,33];                 // Figma 88 → 89: the left card moves to the centre and gets the sticker
 const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned page by page
 const SPREADS=BOOK[1]-BOOK[0]+1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),deck=$('#deck'),bar=$('#bar'),fill=$('#progress b');
-const V='17'; // bump when assets/about is rebuilt
+const V='19'; // bump when assets/about is rebuilt
 const src=i=>`assets/about/${String(i).padStart(2,'0')}.webp?v=${V}`;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
 const inOut=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 const smooth=t=>t*t*(3-2*t);
+const easeOut=t=>1-(1-t)**3;
 const backOut=t=>{const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2;};
 
 // Page background designed in Figma (1597:1056): one slice per frame, centred behind it at
@@ -24,17 +25,34 @@ const backOut=t=>{const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2;};
 const BG=window.ABOUT_BG||[];
 const pad=i=>String(i).padStart(2,'0');
 const col=(i,k)=>BG[i]?'#'+BG[i][k]:'#eceef1';
-const bgOf=(i,h='100%',w='var(--col)')=>`url(assets/about/bg/${pad(i)}.webp?v=14) center/max(100%, ${w} * 3040 / 1942) ${h} no-repeat`;
+const bgOf=(i,h='100%',w='var(--col)')=>`url(assets/about/bg/${pad(i)}.webp?v=15) center/max(100%, ${w} * 3040 / 1942) ${h} no-repeat`;
 
 const VIDEOS=window.ABOUT_VIDEOS||[],videoEls=[];
+const BUILD=window.ABOUT_BUILD||{};
 const marks={};
 function slide(i){
  const s=document.createElement('section');
- s.className='slide'+(H[i]<400?' title':'')+(i===0?' first':'');
+ s.className='slide'+(H[i]<500?' title':'')+(i===0?' first':'');
  s.style.background=`${bgOf(i)},${col(i,0)}`;
  const img=new Image();img.alt='';img.decoding='async';img.style.aspectRatio=`1942/${H[i]}`;
- if(i<3)img.src=src(i);else img.dataset.src=src(i);
+ // Plain slides with separable elements (ABOUT_BUILD): the empty frame comes up first, then
+ // its elements settle in one after another, like a quiet slide build.
+ const build=!reduced&&BUILD[i];
+ const file=n=>`assets/about/fx/${pad(i)}-${n}.webp?v=${V}`;
+ const first=build?file('base'):src(i);
+ if(i<3)img.src=first;else img.dataset.src=first;
  const frame=document.createElement('div');frame.className='frame';frame.append(img);
+ if(build){
+   s.classList.add('build');const els=[];
+   for(const L of BUILD[i]){
+     if(L.n==='base')continue;
+     const im=new Image();im.className='el';im.alt='';im.decoding='async';
+     if(i<3)im.src=file(L.n);else im.dataset.src=file(L.n);
+     im.style.cssText=`left:${L.x/19.42}%;top:${L.y/H[i]*100}%;width:${L.w/19.42}%`;
+     frame.append(im);els.push(im);
+   }
+   s._els=els;
+ }
  const vids=VIDEOS.filter(v=>v.sec===i);
  if(vids.length&&!reduced){
    const media=document.createElement('div');media.className='media';media.style.height=`${H[i]}px`;
@@ -44,7 +62,7 @@ function slide(i){
      const vid=document.createElement('video');
      vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='none';
      vid.setAttribute('muted','');vid.setAttribute('playsinline','');vid.setAttribute('aria-hidden','true');
-     vid.dataset.src=v.src;
+     vid.dataset.src=`${v.src}?v=${V}`;
      vid.style.width=`${v.w}px`;vid.style.height=`${v.h}px`;vid.style.transform=`matrix(${v.m.join(',')})`;
      // The still frame underneath stays until the video actually plays, so there is no flash.
      vid.addEventListener('playing',()=>vid.classList.add('on'));
@@ -98,7 +116,8 @@ function holdScene(i){
  const pin=document.createElement('div');pin.className='pin';
  const stage=document.createElement('div');stage.className='stage';stage.style.aspectRatio=`1942/${h}`;
  const file=n=>`assets/about/fx/${pad(i)}-${n}.webp?v=${V}`;
- const base=new Image();base.className='base';base.alt='';base.dataset.src=file('base');stage.append(base);
+ // Fill scenes show the stretched page background only; their base is just the frame's fill.
+ if(!d.fill){const base=new Image();base.className='base';base.alt='';base.dataset.src=file('base');stage.append(base);}
  if(d.halo){const g=document.createElement('div');g.className='halo';stage.append(g);}
  const layers=[];
  for(const L of FX[i]||[]){
@@ -120,13 +139,13 @@ for(let i=0;i<H.length;i++){
  else if(!reduced&&i===BOOK[0]){el=bookScene();i=BOOK[1];}
  else if(!reduced&&HOLD[i]&&FX[i]){el=holdScene(i);i=HOLD[i].merge||i;}
  else el=slide(i);
- if(CHAPTERS[start])marks[start]=el;
+ el.dataset.i=start;if(CHAPTERS[start])marks[start]=el;
  deck.append(el);
 }
 // Top and bottom margins of the designed background.
 for(const [k,[c,h]] of Object.entries(window.ABOUT_BG_ENDS||{})){
  const b=document.createElement('div');b.className='band';b.style.setProperty('--h',h);
- b.style.background=k==='end'?`linear-gradient(${col(H.length-1,2)},#${c})`:`url(assets/about/bg/${k}.webp?v=14) center/max(100%, var(--col) * 3040 / 1942) 100% no-repeat,#${c}`;
+ b.style.background=k==='end'?`linear-gradient(${col(H.length-1,2)},#${c})`:`url(assets/about/bg/${k}.webp?v=15) center/max(100%, var(--col) * 3040 / 1942) 100% no-repeat,#${c}`;
  k==='top'?deck.prepend(b):deck.append(b);
 }
 
@@ -150,14 +169,14 @@ for(const sc of held)sc.d.fill?sc.pin.style.background=`${bgOf(sc.i,'100%','var(
 const heldLoader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const im of e.target.querySelectorAll('img[data-src]')){im.src=im.dataset.src;delete im.dataset.src;}heldLoader.unobserve(e.target);}},{rootMargin:'250% 0px'});
 held.forEach(sc=>heldLoader.observe(sc.el));
 // Images load a couple of screens ahead of the reader.
-const loader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target.querySelector('img');if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src;}loader.unobserve(e.target);}},{rootMargin:'250% 0px'});
+const loader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const im of e.target.querySelectorAll('img[data-src]')){im.src=im.dataset.src;delete im.dataset.src;}loader.unobserve(e.target);}},{rootMargin:'250% 0px'});
 // Scroll-linked reveal: each slide's --p runs 0→1 while it rises from the bottom of the
 // screen, and back again when scrolling up — so it repeats for every visitor, no reload.
 const onScreen=new Set();
 const io=new IntersectionObserver(es=>{for(const e of es){
- if(e.isIntersecting)onScreen.add(e.target);else{onScreen.delete(e.target);e.target.style.setProperty('--p',e.boundingClientRect.top>0?0:1);}
+ if(e.isIntersecting)onScreen.add(e.target);else{onScreen.delete(e.target);const q=e.boundingClientRect.top>0?0:1;e.target.style.setProperty('--p',q);drawBuild(e.target,q);}
 }request();});
-document.querySelectorAll('.slide').forEach(s=>{loader.observe(s);if(!s.classList.contains('first')){s.style.setProperty('--p',0);io.observe(s);}});
+document.querySelectorAll('.slide').forEach(s=>{loader.observe(s);if(!s.classList.contains('first')){s.style.setProperty('--p',0);drawBuild(s,0);io.observe(s);}});
 function reveal(){
  const vh=innerHeight,atEnd=scrollY>=document.documentElement.scrollHeight-vh-2;
  for(const s of onScreen){
@@ -165,7 +184,18 @@ function reveal(){
    // Slides drift up over the lower ~half of the screen; title cards write out a bit later.
    const p=s.classList.contains('title')?seg(vh-top,vh*.12,vh*.62):seg(vh-top,0,vh*.5);
    s.style.setProperty('--p',atEnd?1:p.toFixed(3));
+   // Elements follow a little behind the frame, spread over most of the way up the screen.
+   if(s._els)drawBuild(s,atEnd?1:seg(vh-top,vh*.16,vh*.86));
  }
+}
+// Element j of n fades in with a short rise over its own slice of q; the starts are staggered.
+function drawBuild(s,q){
+ const els=s._els;if(!els)return;
+ const n=els.length,span=n>1?.55:0,dur=1-span;
+ els.forEach((el,j)=>{
+   const t=easeOut(seg(q,span*j/Math.max(1,n-1),span*j/Math.max(1,n-1)+dur));
+   el.style.opacity=t.toFixed(3);el.style.transform=t>=1?'':`translateY(${((1-t)*28).toFixed(1)}px)`;
+ });
 }
 
 // Videos: scale their 1942px layout to the column, play only while on screen.
@@ -235,7 +265,6 @@ function goPage(dir){
 }
 if(book){book.querySelector('.next').onclick=()=>goPage(1);book.querySelector('.prev').onclick=()=>goPage(-1);}
 
-const easeOut=t=>1-(1-t)**3;
 function drawHeld(sc,p){
  const k=sc.stage.clientWidth/1942;
  for(const [im,o] of sc.layers){
