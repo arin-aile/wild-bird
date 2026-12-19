@@ -46,9 +46,10 @@ button:focus-visible{outline:1px solid #8fb8ef;outline-offset:3px}
 
 /* Pinned scenes */
 .scene{position:relative;--sw:min(var(--col),calc(100vh * 1942 / 1080));--sh:calc(var(--sw) * 1080 / 1942)}
-/* The card scene pins just the stage, centred; its colours run on above and below it. */
-#cardScene{height:calc(var(--sh) + 160vh);overflow:clip}
-#cardScene>.pin{top:calc((100vh - var(--sh)) / 2);height:var(--sh);overflow:visible;box-shadow:0 -50vh 0 50vh var(--above,#fff),0 50vh 0 50vh var(--below,#eceef1)}
+/* Held scenes (the card scene and the slides in HOLD) pin just the stage, centred; their colours
+   run on above and below it. */
+.held{height:calc(var(--sh) + var(--len,160vh));overflow:clip}
+.held>.pin{top:calc((100vh - var(--sh)) / 2);height:var(--sh);overflow:visible;box-shadow:0 -50vh 0 50vh var(--above,#fff),0 50vh 0 50vh var(--below,#eceef1)}
 .pin{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
 .pin>.glow{position:absolute;inset:0;opacity:0}
 .stage{position:relative;width:var(--sw);aspect-ratio:1942/1080}
@@ -85,3 +86,17 @@ button:focus-visible{outline:1px solid #8fb8ef;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){
  .slide .frame,.slide.title .frame{opacity:1;transform:none;clip-path:none;transition:none}
 }
+
+/* Held slides: layers placed in % of their Figma frame (about.js) and moved with the scroll. */
+.held .base{inset:0;width:100%}
+.held .ly{transform-origin:50% 50%;will-change:transform,opacity}
+.held .shade{left:-100vw;right:-100vw;top:-100vh;bottom:-100vh;background:#141414;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.held .halo{left:20%;right:20%;top:-6%;bottom:6%;opacity:0;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(186,212,255,.55) 45%,rgba(186,212,255,0) 100%);filter:blur(10px)}
+.held.fill{height:calc(100vh + var(--len))}
+.held.fill>.pin{top:0;height:100vh;box-shadow:none}
+
+/* Auto mode (about.html?auto, framed by about-auto.html) */
+html.auto,html.auto *{cursor:none}
+html.auto body{transition:opacity .9s ease}
+html.auto.fading body{opacity:0}

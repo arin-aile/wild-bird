@@ -11,7 +11,7 @@ const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned p
 const SPREADS=BOOK[1]-BOOK[0]+1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),deck=$('#deck'),bar=$('#bar'),fill=$('#progress b');
-const V='15'; // bump when assets/about is rebuilt
+const V='17'; // bump when assets/about is rebuilt
 const src=i=>`assets/about/${String(i).padStart(2,'0')}.webp?v=${V}`;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
@@ -55,7 +55,7 @@ function slide(i){
  s.append(frame);return s;
 }
 function cardScene(){
- const s=document.createElement('section');s.className='scene';s.id='cardScene';
+ const s=document.createElement('section');s.className='scene held';s.id='cardScene';
  s.innerHTML=`<div class="pin"><div class="glow"></div><div class="stage"><div class="flat"></div><img class="base" src="${src(CARD[0])}" alt="IVE의 주제와 시각 언어">`+
  `<img class="card a" src="assets/about/card-a.png?v=${V}" alt=""><img class="card b" src="assets/about/card-b.png?v=${V}" alt="Looks Can Kill · 걸히어로, 영화배우">`+
  `<img class="caption" src="assets/about/caption.png?v=${V}" alt="판타지 / 일러스트">`+
@@ -71,10 +71,54 @@ function bookScene(){
  return s;
 }
 
+// Held slides (Figma comments on 1592:2466): the slide pins while its layers come in one by
+// one with the scroll (p 0→1), then the page scrolls on. Layers come from assets/about/fx
+// (.work/build_fx.py); t is the part of p a layer takes, fx how it comes in.
+const FX=window.ABOUT_FX||{};
+const seq=(names,a,b,fx)=>{const step=(b-a)/names.length;return Object.fromEntries(names.map((k,j)=>[k,{fx,t:[a+step*j,Math.min(b,a+step*(j+1.7))]}]));};
+const range=(p,n)=>Array.from({length:n},(_,j)=>p+(j+1));
+const HOLD={
+ 8:{len:170,L:{line1:{fx:'wipe',t:[.02,.46]},line2:{fx:'wipe',t:[.5,.94]},...seq(range('i',5),.04,.46,'rise'),...seq(['i6','i7','i8','i9','i10'],.52,.94,'rise')}},
+ 10:{len:110,L:{b1:{fx:'rise',t:[0,.16]},a1:{fx:'drop',t:[.18,.3]},b2:{fx:'rise',t:[.32,.48]},a2:{fx:'drop',t:[.5,.62]},b3:{fx:'rise',t:[.64,.8]}}},
+ 15:{len:90,L:{arrow:{fx:'slide',t:[.08,.36]},right:{fx:'rise',t:[.4,.72]}}},
+ 20:{len:130,merge:21,shade:[.06,.5],L:{head:{fx:'none'},text:{fx:'rise',t:[.46,.76]}}},
+ 23:{len:100,fill:true,L:{arrow:{fx:'drop',t:[0,.24]},text:{fx:'rise',t:[.26,.52]},hl:{fx:'wipe',t:[.56,.86]}}},
+ 24:{len:200,fill:true,halo:true,L:{card:{fx:'emph',t:[0,.62]}}},
+ 26:{len:130,L:{phone:{fx:'rise',t:[0,.14],move:[.2,.52],dx:576},line:{fx:'wipe',t:[.5,.66]},box:{fx:'rise',t:[.62,.84]}}},
+ 29:{len:130,L:{arrow:{fx:'drop',t:[0,.2]},chip:{fx:'pop',t:[.2,.32]},text:{fx:'rise',t:[.28,.5]},h1:{fx:'wipe',t:[.52,.66]},h2:{fx:'wipe',t:[.66,.78]},h3:{fx:'wipe',t:[.78,.9]}}},
+ 30:{len:140,L:{comments:{fx:'rise',t:[0,.12],move:[.16,.5],dx:476},arrow:{fx:'slide',t:[.46,.6]},chip:{fx:'pop',t:[.58,.68]},text:{fx:'rise',t:[.62,.76]},h1:{fx:'wipe',t:[.74,.83]},h2:{fx:'wipe',t:[.82,.9]},h3:{fx:'wipe',t:[.89,.97]}}},
+ 34:{len:140,L:{title:{fx:'rise',t:[0,.14]},lphoto:{fx:'fade',t:[.14,.4]},card1:{fx:'rise',t:[.2,.38]},plus:{fx:'pop',t:[.42,.54]},rphoto:{fx:'fade',t:[.56,.82]},card2:{fx:'rise',t:[.6,.78]},top:{fx:'none'}}},
+ 36:{len:110,L:{c1:{fx:'rise',t:[0,.26]},c2:{fx:'rise',t:[.3,.56]},c3:{fx:'rise',t:[.6,.86]}}},
+ 62:{len:180,L:{...seq(range('g',8),0,.5,'rise'),...seq(range('c',8),.56,.94,'fade')}},
+};
+const held=[];
+function holdScene(i){
+ const d=HOLD[i],h=H[i],s=document.createElement('section');
+ s.className='scene held'+(d.fill?' fill':'');s.style.cssText=`--sw:min(var(--col),calc(100vh * 1942 / ${h}));--sh:calc(var(--sw) * ${h} / 1942);--len:${d.len}vh`;
+ const pin=document.createElement('div');pin.className='pin';
+ const stage=document.createElement('div');stage.className='stage';stage.style.aspectRatio=`1942/${h}`;
+ const file=n=>`assets/about/fx/${pad(i)}-${n}.webp?v=${V}`;
+ const base=new Image();base.className='base';base.alt='';base.dataset.src=file('base');stage.append(base);
+ if(d.halo){const g=document.createElement('div');g.className='halo';stage.append(g);}
+ const layers=[];
+ for(const L of FX[i]||[]){
+   if(L.n==='base'||!(L.n in d.L))continue;
+   if(L.n==='head'&&d.shade){const sh=document.createElement('div');sh.className='shade';stage.append(sh);}
+   const im=new Image();im.className='ly';im.alt='';im.dataset.src=file(L.n);
+   im.style.cssText=`left:${L.x/19.42}%;top:${L.y/h*100}%;width:${L.w/19.42}%`;
+   stage.append(im);layers.push([im,d.L[L.n]]);
+ }
+ pin.append(stage);s.append(pin);
+ const last=d.merge||i;
+ pin.style.setProperty('--above',col(i,1));pin.style.setProperty('--below',col(last,2));
+ held.push({el:s,pin,stage,d,layers,shade:stage.querySelector('.shade'),halo:stage.querySelector('.halo'),i,p:-1});
+ return s;
+}
 for(let i=0;i<H.length;i++){
  const start=i;let el;
  if(!reduced&&i===CARD[0]){el=cardScene();i=CARD[1];}
  else if(!reduced&&i===BOOK[0]){el=bookScene();i=BOOK[1];}
+ else if(!reduced&&HOLD[i]&&FX[i]){el=holdScene(i);i=HOLD[i].merge||i;}
  else el=slide(i);
  if(CHAPTERS[start])marks[start]=el;
  deck.append(el);
@@ -101,6 +145,10 @@ if($('#cardScene')){
  pin.querySelector('.glow').style.background=end;pin.querySelector('.flat').style.background=end;
 }
 
+// Gradient slides fill the screen with their (stretched) background slice instead of edge colours.
+for(const sc of held)sc.d.fill?sc.pin.style.background=`${bgOf(sc.i,'100%','var(--sw)')},${col(sc.i,0)}`:sceneBg(sc.pin,sc.i);
+const heldLoader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const im of e.target.querySelectorAll('img[data-src]')){im.src=im.dataset.src;delete im.dataset.src;}heldLoader.unobserve(e.target);}},{rootMargin:'250% 0px'});
+held.forEach(sc=>heldLoader.observe(sc.el));
 // Images load a couple of screens ahead of the reader.
 const loader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target.querySelector('img');if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src;}loader.unobserve(e.target);}},{rootMargin:'250% 0px'});
 // Scroll-linked reveal: each slide's --p runs 0→1 while it rises from the bottom of the
@@ -187,6 +235,29 @@ function goPage(dir){
 }
 if(book){book.querySelector('.next').onclick=()=>goPage(1);book.querySelector('.prev').onclick=()=>goPage(-1);}
 
+const easeOut=t=>1-(1-t)**3;
+function drawHeld(sc,p){
+ const k=sc.stage.clientWidth/1942;
+ for(const [im,o] of sc.layers){
+   if(o.fx==='none')continue;
+   const e=seg(p,o.t[0],o.t[1]),v=easeOut(e);
+   let op=v,tx=0,ty=0,sc_=1,clip='none',blur=0;
+   if(o.fx==='rise')ty=(1-v)*40*k;
+   else if(o.fx==='drop')ty=-(1-v)*36*k;
+   else if(o.fx==='slide')tx=-(1-v)*70*k;
+   else if(o.fx==='pop'){op=clamp(e*2.5);sc_=.6+.4*backOut(e);}
+   else if(o.fx==='wipe'){op=e>0?1:0;clip=`inset(-2% ${((1-v)*100).toFixed(2)}% -2% 0)`;}
+   else if(o.fx==='emph'){op=clamp(e*1.8);sc_=.62+.38*backOut(e);ty=(1-v)*70*k;blur=(1-v)*18;}
+   if(o.move)tx+=o.dx*k*(1-inOut(seg(p,o.move[0],o.move[1])));
+   im.style.opacity=op.toFixed(3);
+   im.style.transform=tx||ty||sc_!==1?`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc_.toFixed(4)})`:'none';
+   im.style.clipPath=clip;
+   im.style.filter=blur>.2?`blur(${(blur*k*2).toFixed(1)}px)`:'none';
+ }
+ if(sc.shade)sc.shade.style.opacity=smooth(seg(p,sc.d.shade[0],sc.d.shade[1])).toFixed(3);
+ if(sc.halo)sc.halo.style.opacity=(smooth(seg(p,.18,.58))*(1-.45*seg(p,.72,1))).toFixed(3);
+}
+
 // Scroll loop
 let lastY=0,ticking=false;
 function progressOf(el){
@@ -203,6 +274,11 @@ function update(){
  for(const pair of buttons)pair[1].setAttribute('aria-current',String(pair===current));
  reveal();
  if(card)drawCard(progressOf(card));
+ for(const sc of held){
+   const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
+   const p=near?progressOf(sc.el):(r.top>0?0:1);
+   if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
+ }
  if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(progressOf(book));}
 }
 const request=()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}};
@@ -218,4 +294,39 @@ addEventListener('keydown',e=>{
    if(r.top<=1&&r.bottom>=innerHeight-1){e.preventDefault();goPage(e.key==='ArrowRight'?1:-1);}
  }
 });
+
+// Auto mode (about-auto.html shows about.html?auto in a frame): the deck scrolls itself at a steady
+// pace — held scenes simply take their scroll length in time — then fades and starts over.
+// Any wheel, touch or key pauses it; it carries on from there after a few idle seconds.
+if(new URLSearchParams(location.search).has('auto')){
+ const root=document.documentElement;root.classList.add('auto');
+ const SPEED=()=>innerHeight/4.5;          // px per second
+ const IDLE=8000,START=2000,END=3000,FADE=900;
+ let y=0,last=0,wait=START,touched=-1e9,looping=false;
+ const pause=()=>{touched=performance.now();};
+ for(const t of ['wheel','touchstart','keydown','pointerdown'])addEventListener(t,pause,{passive:true});
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function loop(){
+   looping=true;await sleep(END);
+   root.classList.add('fading');await sleep(FADE);
+   scrollTo(0,0);y=0;await sleep(300);
+   root.classList.remove('fading');await sleep(FADE);
+   wait=START;looping=false;
+ }
+ function tick(t){
+   const dt=last?Math.min(100,t-last):0;last=t;
+   if(!looping){
+     if(t-touched<IDLE)y=scrollY;            // the visitor is driving
+     else if(wait>0)wait-=dt;
+     else{
+       const max=root.scrollHeight-innerHeight;
+       y=Math.min(max,Math.max(y,scrollY>y+2?scrollY:y)+SPEED()*dt/1000);
+       scrollTo(0,y);
+       if(y>=max-1)loop();
+     }
+   }
+   requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
 })();

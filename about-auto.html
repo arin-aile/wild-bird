@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wild Bird — About Project (Auto)</title>
+<link rel="icon" href="data:,">
+<!-- Self-scrolling, looping deck for the exhibition monitor. It frames the deck page itself
+     (about.html?auto), so every change to the deck shows up here too — nothing to keep in sync. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0d0e10;cursor:none}iframe{display:block;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<iframe src="about.html?auto" title="Wild Bird 프로젝트 장표 (자동 재생)" allow="autoplay"></iframe>
+<script>document.querySelector('iframe').addEventListener('load',e=>e.target.focus());</script>
+</body>
+</html>
