@@ -1,8 +1,12 @@
-# Wild Bird — Figma 웹 프로토타입 v3
+# Wild Bird — Figma 웹 프로토타입 v13
+
+## 동화책 9장
+
+기본 화면은 수채화 버전입니다. 서버가 연 주소 뒤에 `?style=original`을 붙이면 원본으로 재생됩니다. `compare.html`에서 장별로 두 버전을 전환할 수 있습니다.
 
 ## 실행
 
-1. ZIP을 풀고 `wild-bird` 폴더 전체를 보관합니다.
+1. ZIP을 풀고 `wild-bird-full` 폴더 전체를 보관합니다.
 2. Mac에서 `시작.command`를 더블클릭합니다.
 3. 브라우저가 열리면 사진과 꿈을 입력합니다. 입력란 밖의 종이 또는 `I want to be a ...`를 누르면 펼쳐집니다. Enter로도 진행할 수 있습니다.
 4. 실행 중에는 터미널 창을 열어 두세요. 종료는 Control+C입니다.

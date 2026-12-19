@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wild Bird · 동화책 비교</title>
+<style>
+@font-face{font-family:P;src:url(assets/fonts/Pretendard-Medium.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#101315;color:#f5f2ea;font:14px P,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,nav{display:flex;align-items:center;justify-content:center;gap:12px}header,footer{padding:12px 6px;flex-wrap:wrap}em{font:italic 22px Georgia}button,a{color:inherit;cursor:pointer;font:inherit;padding:9px 13px;background:none;border:1px solid #ffffff40;border-radius:24px;text-decoration:none}button[aria-pressed=true],button:hover,a:hover{background:#edeae3;color:#171b1e}iframe{width:100%;height:100%;min-height:0;border:0}output{font-variant-numeric:tabular-nums}button:disabled{opacity:.35;cursor:default}
+@media(max-width:590px){em{display:none}header,footer,nav{gap:6px}body{font-size:13px}}
+</style>
+<header><em>Wild Bird</em><nav><button id="raw">원본</button><button id="wash">수채화</button></nav><a id="play" target="_blank" rel="noopener">전체 재생 ↗</a></header>
+<iframe title="동화책 펼침면"></iframe>
+<footer><button id="back">← 이전</button><output aria-live="polite"></output><button id="next">다음 →</button></footer>
+<script>
+const ids=[3269,3270,3272,3273,3274,3275,3276,3277,3278],get=id=>document.getElementById(id);
+let i=0,wet=true;
+function draw(){
+ const url='./?style='+(wet?'paper':'original');
+ get('play').href=url;document.querySelector('iframe').src=url+'&spread='+(i+1);
+ get('raw').setAttribute('aria-pressed',!wet);get('wash').setAttribute('aria-pressed',wet);
+ get('back').disabled=i===0;get('next').disabled=i===ids.length-1;
+ document.querySelector('output').textContent='0'+(i+1)+' / 09　IMG_'+ids[i]
+}
+get('back').onclick=()=>{i--;draw()};get('next').onclick=()=>{i++;draw()};
+get('raw').onclick=()=>{wet=false;draw()};get('wash').onclick=()=>{wet=true;draw()};draw();
+</script></html>
