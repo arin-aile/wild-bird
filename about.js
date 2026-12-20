@@ -392,7 +392,8 @@ if(new URLSearchParams(location.search).has('auto')){
      else if(wait>0)wait-=dt;
      else{
        const max=root.scrollHeight-innerHeight;
-       y=Math.min(max,Math.max(y,scrollY>y+2?scrollY:y)+SPEED()*dt/1000);
+       const inBook=book&&y>=book.offsetTop&&y<book.offsetTop+book.offsetHeight-innerHeight;  // storybook turns a bit quicker
+       y=Math.min(max,Math.max(y,scrollY>y+2?scrollY:y)+SPEED()*(inBook?1.45:1)*dt/1000);
        scrollTo(0,y);
        if(y>=max-1)loop();
      }

@@ -19,6 +19,7 @@
  document.body.classList.remove('opening','landing');ac?.close();canvas.width=1;
  window.removeEventListener('resize',resizeFlight);
  const zap=v=>{if(!v)return;if(v instanceof HTMLCanvasElement){v.width=v.height=0;return}if(Array.isArray(v))v.forEach(zap);else if(typeof v==='object'&&!(v instanceof HTMLImageElement))Object.values(v).forEach(zap)};zap(art);zap(banks);
+ images?.forEach(im=>{if(im instanceof HTMLImageElement)im.src=''});
  art=images=banks=null;
  }
  skip.hidden=still;
