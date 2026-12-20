@@ -91,7 +91,7 @@ button:focus-visible{outline:1px solid #8fb8ef;outline-offset:3px}
 .held .base{inset:0;width:100%}
 .held .ly{transform-origin:50% 50%;will-change:transform,opacity}
 .held .shade{left:-100vw;right:-100vw;top:-100vh;bottom:-100vh;background:#141414;mix-blend-mode:multiply;opacity:0;pointer-events:none}
-.held .halo{left:20%;right:20%;top:-6%;bottom:6%;opacity:0;pointer-events:none;
+.held .halo,.slide .halo{position:absolute;left:20%;right:20%;top:-6%;bottom:6%;opacity:0;pointer-events:none;
  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(186,212,255,.55) 45%,rgba(186,212,255,0) 100%);filter:blur(10px)}
 .held.fill{height:calc(100vh + var(--len))}
 .held.fill>.pin{top:0;height:100vh;box-shadow:none}

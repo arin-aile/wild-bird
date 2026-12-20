@@ -11,7 +11,7 @@ const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned p
 const SPREADS=BOOK[1]-BOOK[0]+1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),deck=$('#deck'),bar=$('#bar'),fill=$('#progress b');
-const V='20'; // bump when assets/about is rebuilt
+const V='21'; // bump when assets/about is rebuilt
 const src=i=>`assets/about/${String(i).padStart(2,'0')}.webp?v=${V}`;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
@@ -32,33 +32,37 @@ const BUILD=window.ABOUT_BUILD||{};
 // Plain (unpinned) slides that build from named layers in their own order while they scroll up:
 // t is the part of the slide's reveal (0→1) a layer takes, fx how it comes in (see fxStyle).
 const STEP={
- 10:{b1:{fx:'rise',t:[0,.26]},a1:{fx:'drop',t:[.24,.38]},b2:{fx:'rise',t:[.36,.62]},a2:{fx:'drop',t:[.6,.74]},b3:{fx:'rise',t:[.72,.98]}},
+ 10:{L:{b1:{fx:'rise',t:[0,.2]},a1:{fx:'drop',t:[.2,.3]},b2:{fx:'rise',t:[.3,.5]},a2:{fx:'drop',t:[.5,.6]},b3:{fx:'rise',t:[.6,.8]}}},
 };
 const marks={};
 function slide(i){
  const s=document.createElement('section');
+ const spec=!reduced&&STEP[i];
  s.className='slide'+(H[i]<500?' title':'')+(i===0?' first':'');
  s.style.background=`${bgOf(i)},${col(i,0)}`;
  const img=new Image();img.alt='';img.decoding='async';img.style.aspectRatio=`1942/${H[i]}`;
  // Plain slides with separable elements (ABOUT_BUILD): the empty frame comes up first, then
  // its elements settle in one after another, like a quiet slide build.
- const step=!reduced&&STEP[i]&&(window.ABOUT_FX||{})[i];
+ const step=spec&&(window.ABOUT_FX||{})[i];
  const build=!reduced&&(step||BUILD[i]);
  const file=n=>`assets/about/fx/${pad(i)}-${n}.webp?v=${V}`;
- const first=build?file('base'):src(i);
+ // Scenes on the page background (23, 24) have no base of their own: an empty spacer keeps the frame's size.
+ const noBase=step&&!step.some(L=>L.n==='base');
+ const first=noBase?'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==':build?file('base'):src(i);
  if(i<3)img.src=first;else img.dataset.src=first;
  const frame=document.createElement('div');frame.className='frame';frame.append(img);
  if(build){
    s.classList.add('build');const els=[];
    for(const L of step||BUILD[i]){
-     if(L.n==='base'||(step&&!(L.n in STEP[i])))continue;
+     if(L.n==='base'||(step&&!(L.n in spec.L)))continue;
      const im=new Image();im.className='el';im.alt='';im.decoding='async';
      if(i<3)im.src=file(L.n);else im.dataset.src=file(L.n);
      im.style.cssText=`left:${L.x/19.42}%;top:${L.y/H[i]*100}%;width:${L.w/19.42}%`;
-     if(step)im._o=STEP[i][L.n];
+     im._L=L;if(step)im._o=spec.L[L.n];
      frame.append(im);els.push(im);
    }
    s._els=els;
+   if(step&&spec.halo){const g=document.createElement('div');g.className='halo';frame.insertBefore(g,els[0]);s._halo=g;}
  }
  const vids=VIDEOS.filter(v=>v.sec===i);
  if(vids.length&&!reduced){
@@ -92,7 +96,7 @@ function bookScene(){
  s.innerHTML=`<div class="pin"><div class="stage"><div class="book"><div class="l"></div><div class="r"></div>`+
  `<div class="leaf"><div class="front"></div><div class="back"></div></div>`+
  `<button class="nav prev" aria-label="이전 페이지"></button><button class="nav next" aria-label="다음 페이지"></button></div>`+
- `<div class="pager"><span class="hint">스크롤하거나 페이지를 눌러 넘겨 보세요</span></div></div></div>`;
+ `</div></div>`;
  return s;
 }
 
@@ -116,6 +120,11 @@ const HOLD={
  36:{len:80,L:{c1:{fx:'rise',t:[0,.22]},c2:{fx:'rise',t:[.22,.44]},c3:{fx:'rise',t:[.44,.66]}}},
  62:{len:140,L:{trunk:{fx:'grow',t:[0,.06]},rail:{fx:'spread',t:[.06,.14]},br:{fx:'grow',t:[.14,.2]},...seq(range('g',8),.2,.5,'rise'),...seq(range('c',8),.54,.8,'fade')}},
 };
+// Only these still pin the screen (asked for in Figma: the page darkens into the insight; the eight
+// cells fill in on a still screen). The rest build in place while they scroll up, at their own
+// positions, so the page never stretches into empty space.
+const PIN=new Set([20,62]);
+for(const k of Object.keys(HOLD))if(!PIN.has(+k)){STEP[k]=HOLD[k];delete HOLD[k];}
 const held=[];
 function holdScene(i){
  const d=HOLD[i],h=H[i],s=document.createElement('section');
@@ -190,9 +199,9 @@ const loader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting
 // screen, and back again when scrolling up — so it repeats for every visitor, no reload.
 const onScreen=new Set();
 const io=new IntersectionObserver(es=>{for(const e of es){
- if(e.isIntersecting)onScreen.add(e.target);else{onScreen.delete(e.target);const q=e.boundingClientRect.top>0?0:1;e.target.style.setProperty('--p',q);drawBuild(e.target,q);}
+ if(e.isIntersecting)onScreen.add(e.target);else{onScreen.delete(e.target);const q=e.boundingClientRect.top>0?0:1;e.target.style.setProperty('--p',q);if(e.target._els)drawBuild(e.target,q);}
 }request();});
-document.querySelectorAll('.slide').forEach(s=>{loader.observe(s);if(!s.classList.contains('first')){s.style.setProperty('--p',0);drawBuild(s,0);io.observe(s);}});
+document.querySelectorAll('.slide').forEach(s=>{loader.observe(s);if(!s.classList.contains('first')){s.style.setProperty('--p',0);if(s._els)drawBuild(s,0);io.observe(s);}});
 function reveal(){
  const vh=innerHeight,atEnd=scrollY>=document.documentElement.scrollHeight-vh-2;
  for(const s of onScreen){
@@ -201,17 +210,24 @@ function reveal(){
    const p=s.classList.contains('title')?seg(vh-top,vh*.12,vh*.62):seg(vh-top,0,vh*.5);
    s.style.setProperty('--p',atEnd?1:p.toFixed(3));
    // Elements follow a little behind the frame, spread over most of the way up the screen.
-   if(s._els)drawBuild(s,atEnd?1:seg(vh-top,vh*.16,vh*.86));
+   if(s._els)drawBuild(s,atEnd?1:null);
  }
 }
-// Element j of n fades in with a short rise over its own slice of q; the starts are staggered.
-function drawBuild(s,q){
+// Each element comes in where it sits, as it reaches the lower part of the screen (pos), and
+// never ahead of the ones before it in the slide's order (seq, along the slide's way up: q is 0 when
+// its top meets the bottom of the screen and 1 once all of it is in view). Whichever is later wins.
+function drawBuild(s,end){
  const els=s._els;if(!els||!els.length)return;
- const n=els.length,span=n>1?.55:0,dur=1-span;
- if(els[0]._o){const k=(s.querySelector('.frame').clientWidth||971)/1942;for(const el of els)fxStyle(el,el._o,q,k);return;}
+ const vh=innerHeight,r=s.querySelector('.frame').getBoundingClientRect(),k=r.width/1942;
+ const q=end!=null?end:seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
+ const n=els.length;
  els.forEach((el,j)=>{
-   const t=easeOut(seg(q,span*j/Math.max(1,n-1),span*j/Math.max(1,n-1)+dur));
-   el.style.opacity=t.toFixed(3);el.style.transform=t>=1?'':`translateY(${((1-t)*28).toFixed(1)}px)`;
+   const L=el._L,o=el._o||{fx:'rise',t:[.45*j/Math.max(1,n-1),.45*j/Math.max(1,n-1)+.4]};
+   const y=r.top+(L.y+Math.min(L.h*.25,120))*k;
+   const pos=end!=null?end:seg(vh-y,vh*.04,vh*.26);
+   const e=o.fx==='none'?1:Math.min(pos,seg(q,o.t[0],o.t[1]));
+   if(o.fx==='none')el.style.opacity=1;else fxStyle(el,o,e,k,o.move?seg(q,o.move[0],o.move[1]):1);
+   if(j===0&&s._halo)s._halo.style.opacity=smooth(e).toFixed(3);
  });
 }
 
@@ -247,7 +263,7 @@ function drawCard(p){
 
 // Book scene
 const book=$('#bookScene');
-const bk=book&&{l:book.querySelector('.l'),r:book.querySelector('.r'),leaf:book.querySelector('.leaf'),front:book.querySelector('.front'),back:book.querySelector('.back'),pin:book.querySelector('.pin'),hint:book.querySelector('.hint')};
+const bk=book&&{l:book.querySelector('.l'),r:book.querySelector('.r'),leaf:book.querySelector('.leaf'),front:book.querySelector('.front'),back:book.querySelector('.back'),pin:book.querySelector('.pin')};
 const spread=n=>`url(assets/about/book-${n}.webp?v=${V})`;
 let bookReady=false,lastPage=-1;
 function loadBook(){if(bookReady)return;bookReady=true;for(let n=1;n<=SPREADS;n++){const i=new Image();i.src=`assets/about/book-${n}.webp?v=${V}`;}}
@@ -268,7 +284,6 @@ function drawBook(p){
  bk.leaf.style.setProperty('--shade',shade.toFixed(3));
  bk.r.style.setProperty('--under',(shade*.8).toFixed(3));
  const shown=Math.min(SPREADS,Math.round(t)+1);
- bk.hint.classList.toggle('gone',t>.35);
  // The designed background runs from black to grey across frames 96-104: follow it page by page.
  const i=BOOK[0]+Math.min(k,SPREADS-1),f=t-k;
  bk.pin.style.background=mix(col(i,1),col(i,2),Math.min(1,f));
@@ -283,9 +298,9 @@ function goPage(dir){
 if(book){book.querySelector('.next').onclick=()=>goPage(1);book.querySelector('.prev').onclick=()=>goPage(-1);}
 
 // One layer at progress p of its scene: how it comes in (k = stage px per Figma px).
-function fxStyle(im,o,p,k){
+function fxStyle(im,o,e,k,mv=1){
  if(o.fx==='none')return;
- const e=seg(p,o.t[0],o.t[1]),v=easeOut(e);
+ const v=easeOut(e);
  let op=v,tx=0,ty=0,sc_=1,clip='none',blur=0;
  if(o.fx==='rise')ty=(1-v)*40*k;
  else if(o.fx==='drop')ty=-(1-v)*36*k;
@@ -300,7 +315,7 @@ function fxStyle(im,o,p,k){
  else if(o.fx==='sweep'){const w=inOut(e);op=e>0?1:0;clip=`inset(0 ${((1-w)*100).toFixed(2)}% 0 0)`;}
  // set down on top: a touch larger and soft, then in place
  else if(o.fx==='land'){op=clamp(e*1.6);sc_=1.3-.3*backOut(e);blur=(1-v)*10;}
- if(o.move)tx+=o.dx*k*(1-inOut(seg(p,o.move[0],o.move[1])));
+ if(o.move)tx+=o.dx*k*(1-inOut(mv));
  im.style.opacity=op.toFixed(3);
  im.style.transform=tx||ty||sc_!==1?`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc_.toFixed(4)})`:'none';
  im.style.clipPath=clip;
@@ -308,7 +323,7 @@ function fxStyle(im,o,p,k){
 }
 function drawHeld(sc,p){
  const k=sc.stage.clientWidth/1942;
- for(const [im,o] of sc.layers)fxStyle(im,o,p,k);
+ for(const [im,o] of sc.layers)if(o.fx!=='none')fxStyle(im,o,seg(p,o.t[0],o.t[1]),k,o.move?seg(p,o.move[0],o.move[1]):1);
  if(sc.shade)sc.shade.style.opacity=smooth(seg(p,sc.d.shade[0],sc.d.shade[1])).toFixed(3);
  if(sc.halo)sc.halo.style.opacity=(smooth(seg(p,.18,.58))*(1-.45*seg(p,.72,1))).toFixed(3);
 }
