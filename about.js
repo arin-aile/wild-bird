@@ -103,18 +103,18 @@ const FX=window.ABOUT_FX||{};
 const seq=(names,a,b,fx)=>{const step=(b-a)/names.length;return Object.fromEntries(names.map((k,j)=>[k,{fx,t:[a+step*j,Math.min(b,a+step*(j+1.7))]}]));};
 const range=(p,n)=>Array.from({length:n},(_,j)=>p+(j+1));
 const HOLD={
- 3:{len:120,L:{card1:{fx:'rise',t:[.02,.22]},card2:{fx:'rise',t:[.2,.4]},photo:{fx:'sweep',t:[.44,.72]},ive:{fx:'land',t:[.74,.94]},head:{fx:'none'}}},
- 8:{len:150,L:{line1:{fx:'wipe',t:[.02,.46]},line2:{fx:'wipe',t:[.5,.94]},...seq(range('i',5),.04,.46,'rise'),...seq(['i6','i7','i8','i9','i10'],.52,.94,'rise')}},
- 15:{len:110,L:{left:{fx:'rise',t:[.08,.34]},arrow:{fx:'slide',t:[.38,.56]},right:{fx:'rise',t:[.6,.88]}}},
- 20:{len:130,merge:21,shade:[.06,.5],L:{head:{fx:'none'},text:{fx:'rise',t:[.46,.76]}}},
- 23:{len:100,fill:true,L:{arrow:{fx:'drop',t:[0,.24]},text:{fx:'rise',t:[.26,.52]},hl:{fx:'wipe',t:[.56,.86]}}},
- 24:{len:160,fill:true,halo:true,L:{card:{fx:'emph',t:[0,.62]}}},
- 26:{len:130,L:{phone:{fx:'rise',t:[0,.14],move:[.2,.52],dx:576},line:{fx:'wipe',t:[.5,.66]},box:{fx:'rise',t:[.62,.84]}}},
- 29:{len:130,L:{arrow:{fx:'drop',t:[0,.2]},chip:{fx:'pop',t:[.2,.32]},text:{fx:'rise',t:[.28,.5]},h1:{fx:'wipe',t:[.52,.66]},h2:{fx:'wipe',t:[.66,.78]},h3:{fx:'wipe',t:[.78,.9]}}},
- 30:{len:140,L:{comments:{fx:'rise',t:[0,.12],move:[.16,.5],dx:476},arrow:{fx:'slide',t:[.46,.6]},chip:{fx:'pop',t:[.58,.68]},text:{fx:'rise',t:[.62,.76]},h1:{fx:'wipe',t:[.74,.83]},h2:{fx:'wipe',t:[.82,.9]},h3:{fx:'wipe',t:[.89,.97]}}},
- 34:{len:140,L:{title:{fx:'rise',t:[0,.14]},lphoto:{fx:'fade',t:[.14,.4]},card1:{fx:'rise',t:[.2,.38]},plus:{fx:'pop',t:[.42,.54]},rphoto:{fx:'fade',t:[.56,.82]},card2:{fx:'rise',t:[.6,.78]},top:{fx:'none'}}},
- 36:{len:110,L:{c1:{fx:'rise',t:[0,.26]},c2:{fx:'rise',t:[.3,.56]},c3:{fx:'rise',t:[.6,.86]}}},
- 62:{len:200,L:{trunk:{fx:'grow',t:[0,.08]},rail:{fx:'spread',t:[.08,.18]},br:{fx:'grow',t:[.18,.25]},...seq(range('g',8),.26,.6,'rise'),...seq(range('c',8),.64,.94,'fade')}},
+ 3:{len:70,L:{card1:{fx:'rise',t:[0,.16]},card2:{fx:'rise',t:[.12,.3]},photo:{fx:'sweep',t:[.3,.56]},ive:{fx:'land',t:[.54,.74]},head:{fx:'none'}}},
+ 8:{len:110,L:{line1:{fx:'wipe',t:[0,.38]},line2:{fx:'wipe',t:[.4,.78]},...seq(range('i',5),0,.38,'rise'),...seq(['i6','i7','i8','i9','i10'],.4,.78,'rise')}},
+ 15:{len:70,L:{left:{fx:'rise',t:[0,.2]},arrow:{fx:'slide',t:[.22,.38]},right:{fx:'rise',t:[.38,.62]}}},
+ 20:{len:100,merge:21,shade:[.04,.4],L:{head:{fx:'none'},text:{fx:'rise',t:[.36,.62]}}},
+ 23:{len:70,fill:true,L:{arrow:{fx:'drop',t:[0,.2]},text:{fx:'rise',t:[.18,.42]},hl:{fx:'wipe',t:[.44,.7]}}},
+ 24:{len:110,fill:true,halo:true,L:{card:{fx:'emph',t:[0,.55]}}},
+ 26:{len:100,L:{phone:{fx:'rise',t:[0,.12],move:[.14,.42],dx:576},line:{fx:'wipe',t:[.4,.54]},box:{fx:'rise',t:[.5,.7]}}},
+ 29:{len:100,L:{arrow:{fx:'drop',t:[0,.16]},chip:{fx:'pop',t:[.14,.26]},text:{fx:'rise',t:[.22,.42]},h1:{fx:'wipe',t:[.44,.56]},h2:{fx:'wipe',t:[.56,.66]},h3:{fx:'wipe',t:[.66,.76]}}},
+ 30:{len:110,L:{comments:{fx:'rise',t:[0,.1],move:[.12,.4],dx:476},arrow:{fx:'slide',t:[.38,.5]},chip:{fx:'pop',t:[.48,.56]},text:{fx:'rise',t:[.52,.64]},h1:{fx:'wipe',t:[.62,.7]},h2:{fx:'wipe',t:[.68,.76]},h3:{fx:'wipe',t:[.74,.82]}}},
+ 34:{len:100,L:{title:{fx:'rise',t:[0,.12]},lphoto:{fx:'fade',t:[.1,.32]},card1:{fx:'rise',t:[.16,.32]},plus:{fx:'pop',t:[.34,.44]},rphoto:{fx:'fade',t:[.44,.66]},card2:{fx:'rise',t:[.48,.64]},top:{fx:'none'}}},
+ 36:{len:80,L:{c1:{fx:'rise',t:[0,.22]},c2:{fx:'rise',t:[.22,.44]},c3:{fx:'rise',t:[.44,.66]}}},
+ 62:{len:140,L:{trunk:{fx:'grow',t:[0,.06]},rail:{fx:'spread',t:[.06,.14]},br:{fx:'grow',t:[.14,.2]},...seq(range('g',8),.2,.5,'rise'),...seq(range('c',8),.54,.8,'fade')}},
 };
 const held=[];
 function holdScene(i){
@@ -315,9 +315,11 @@ function drawHeld(sc,p){
 
 // Scroll loop
 let lastY=0,ticking=false;
-function progressOf(el){
- const pin=el.querySelector('.pin'),top=parseFloat(getComputedStyle(pin).top)||0;
- return clamp((scrollY+top-el.offsetTop)/(el.offsetHeight-pin.offsetHeight));
+// lead: held scenes start building while their stage is still rising into place, so nobody
+// waits on an empty pinned screen; each finishes with a short beat to read before moving on.
+function progressOf(el,lead=0){
+ const pin=el.querySelector('.pin'),top=parseFloat(getComputedStyle(pin).top)||0,L=lead*innerHeight;
+ return clamp((scrollY+top-el.offsetTop+L)/(el.offsetHeight-pin.offsetHeight+L));
 }
 function update(){
  ticking=false;
@@ -331,7 +333,7 @@ function update(){
  if(card)drawCard(progressOf(card));
  for(const sc of held){
    const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
-   const p=near?progressOf(sc.el):(r.top>0?0:1);
+   const p=near?progressOf(sc.el,.5):(r.top>0?0:1);
    if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
  }
  if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(progressOf(book));}
