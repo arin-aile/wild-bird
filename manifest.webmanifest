@@ -1,7 +1,7 @@
 {
   "name": "Wild Bird — 나의 꿈을 펼치다",
   "short_name": "Wild Bird",
-  "start_url": "./",
+  "start_url": "./display",
   "scope": "./",
   "display": "fullscreen",
   "background_color": "#101617",

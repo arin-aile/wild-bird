@@ -49,3 +49,11 @@ body.mobile #galleryClose{right:-8px;top:-8px;width:36px;height:36px}
 body.mobile #galleryClose:before,body.mobile #galleryClose:after{left:9px;top:16px;width:18px;height:3px}
 body.mobile #galleryGrid{gap:8px}body.mobile #galleryGrid button{padding:3px}
 html{cursor:url(assets/cursor-star.png) 15 13,auto;cursor:image-set(url(assets/cursor-star.png) 1x,url(assets/cursor-star@2x.png) 2x) 15 13,auto}
+/* Exhibition (display.html): no save/share; home sits centred. Close-book sits where SKIP was. */
+.exhibit #save,.exhibit #share{display:none}
+.exhibit #home{left:50%;translate:-50% 0}
+#closeBook{display:none}
+.exhibit #closeBook{display:flex;position:fixed;z-index:6;right:calc(5.35% - 12px);bottom:calc(5.65% - 12px);padding:12px;color:white;align-items:center;gap:.5em;text-shadow:0 1px 4px #3456;font:500 clamp(12px,.96vw,19px) Pretendard;letter-spacing:-.02em;white-space:nowrap}
+.exhibit #closeBook img{display:block;width:1.62em;height:auto;transform:scaleX(-1);pointer-events:none}
+body.opening #closeBook,body.is-loading #closeBook{display:none}
+@media(orientation:portrait){.exhibit #closeBook{bottom:5%;right:6%}}

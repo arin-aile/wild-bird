@@ -89,3 +89,8 @@ Python 3이 필요하며 이 컴퓨터에는 설치되어 있습니다. 다른 �
 - 요소 분리(`ABOUT_BUILD`)는 그림자를 뺀 실제 박스 기준으로 4px 안에 붙은 것만 묶고, 칩·라벨 같은 작은 조각은 겹친 요소에 함께 붙입니다.
 - 장표를 다시 내보낼 때는 모든 프레임을 흰 배경·검은 배경 시트로 한 번씩 내보내 투명도를 복원한 뒤(`.work/raw4`) `.work/build_about.py`, 배경은 클립을 끈 1597:1056 복제본으로 `.work/build_edges.py`, 레이어는 `.work/build_fx.py`, 영상은 `.work/build_figma_videos.py`·`.work/build_videos.py` 순서로 만듭니다. 폭이 1942가 아닌 프레임(1920·1965)은 높이는 그대로 두고 가로만 칼럼 폭에 맞춥니다.
 - 운영체제의 ‘동작 줄이기’가 켜져 있으면 모든 장표를 정지 이미지로 보여 줍니다.
+
+## Diary: public vs exhibition
+- `index.html` (public): visitors upload their own photo; faces/bodies are detected live (MediaPipe, on-device). Save + share buttons.
+- `display.html` (exhibition, `/display`): `window.EXHIBIT=true` → preset gallery (`assets/gallery/`, precomputed `portraits.js`, per-photo stickers `stickers.js`), no save/share, centred "처음으로 돌아가기", and a "책 덮기" button (where SKIP was) that reloads to the cover. Has the home-screen manifest (`manifest.webmanifest`, start_url `./display`).
+- The two HTML files are otherwise the same — keep script/style version bumps in sync.
