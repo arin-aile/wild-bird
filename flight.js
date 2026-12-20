@@ -106,9 +106,10 @@
  g.save();g.globalAlpha=Math.sin(angle);g.shadowBlur=12+38*Math.sin(angle);g.shadowOffsetX=20*Math.sin(angle);g.shadowColor='#09070877';g.fillStyle='#1e150f44';
  const edge=point(1)[0];const projected=edge+65*Math.sin(angle);
  g.fillRect(Math.min(960,projected),y+5,Math.abs(projected-960),h);g.restore();
+ const T=g.getTransform(),pad=Math.max(.65,1.6/(Math.hypot(T.a,T.b)||1));
  for(let j=0;j<n;j++){
  const u=j/n,v=(j+1)/n,[a,k]=point(u),[b,m]=point(v),rev=b<a,im=rev?back:front;
- const xx=Math.min(a,b),ww=Math.abs(b-a)+.65,hh=h*(k+m)/2,yy=y+(h-hh)/2;
+ const xx=Math.min(a,b),ww=Math.abs(b-a)+pad,hh=h*(k+m)/2,yy=y+(h-hh)/2;
  g.drawImage(im,(rev?1-v:u)*im.width,0,im.width/n,im.height,xx,yy,ww,hh);
  }
  g.save();g.beginPath();
