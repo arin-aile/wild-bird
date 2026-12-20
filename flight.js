@@ -9,7 +9,7 @@
 
  const stage=$('stage'),root=document.createElement('section');
  root.id='arrival';
- root.innerHTML='<canvas></canvas><button id="openBook" hidden>다이어리 펼치기</button><button id="skipBook"><span>SKIP</span><img src="assets/skip.svg?v=13" alt=""></button>';
+ root.innerHTML='<canvas></canvas><button id="openBook" hidden>다이어리 펼치기</button><button id="skipBook"><span>SKIP</span><img src="assets/skip.png?v=13" alt=""></button>';
  document.body.classList.add('opening');stage.inert=true;document.body.append(root);
  const canvas=root.firstChild,g=canvas.getContext('2d'),open=$('openBook'),skip=$('skipBook');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,6 +18,7 @@
  ended=true;cancelAnimationFrame(rafId);root.remove();stage.inert=false;
  document.body.classList.remove('opening','landing');ac?.close();canvas.width=1;
  window.removeEventListener('resize',resizeFlight);
+ const zap=v=>{if(!v)return;if(v instanceof HTMLCanvasElement){v.width=v.height=0;return}if(Array.isArray(v))v.forEach(zap);else if(typeof v==='object'&&!(v instanceof HTMLImageElement))Object.values(v).forEach(zap)};zap(art);zap(banks);
  art=images=banks=null;
  }
  skip.hidden=still;
@@ -81,7 +82,8 @@
  c.restore();
  });
  }));
- const k=mobile?1:2;
+ // iOS caps total canvas memory (~224MB); over it, canvases silently go blank.
+ const k=mobile?1:(window.LOW_CANVAS?1.5:2);
  const half=(page,l)=>surface(574*k,675*k,c=>{
  c.scale(k,k);c.beginPath();c.roundRect(0,0,574,675,7);c.clip();
  if(mobile){c.save();c.translate(0,675);c.rotate(-Math.PI/2);c.drawImage(page,0,0);c.restore()}

@@ -287,7 +287,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:422",
-      "asset": "3fbe2.svg",
+      "asset": "3fbe2.png",
       "x": 207.3775,
       "y": 673.5315,
       "w": 6.738,
@@ -306,7 +306,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:430",
-      "asset": "90b08.svg",
+      "asset": "90b08.png",
       "x": 288.269,
       "y": 674.9010000000001,
       "w": 12.298,
@@ -325,7 +325,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:436",
-      "asset": "62717.svg",
+      "asset": "62717.png",
       "x": 159.763,
       "y": 674.9185,
       "w": 5.466,
@@ -612,7 +612,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:406",
-      "asset": "90b08.svg",
+      "asset": "90b08.png",
       "x": 288.269,
       "y": 674.9010000000001,
       "w": 12.298,
@@ -631,7 +631,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:412",
-      "asset": "62717.svg",
+      "asset": "62717.png",
       "x": 159.763,
       "y": 674.9185,
       "w": 5.466,
@@ -1393,7 +1393,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "287:314",
-      "asset": "2f867.svg",
+      "asset": "2f867.png",
       "x": 194.41799999999998,
       "y": 481.0,
       "w": 6.316,
@@ -1851,7 +1851,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:324",
-      "asset": "9040f.svg",
+      "asset": "9040f.png",
       "x": 987.6635,
       "y": 955.64,
       "w": 15.108,
@@ -1870,7 +1870,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:332",
-      "asset": "75a6c.svg",
+      "asset": "75a6c.png",
       "x": 1186.357,
       "y": 958.7085,
       "w": 27.574,
@@ -1889,7 +1889,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:338",
-      "asset": "cce0a.svg",
+      "asset": "cce0a.png",
       "x": 862.9775000000001,
       "y": 958.759,
       "w": 12.255,
@@ -2328,7 +2328,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "285:259",
-      "asset": "9040f.svg",
+      "asset": "9040f.png",
       "x": 987.6635,
       "y": 955.64,
       "w": 15.108,
@@ -2347,7 +2347,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "285:257",
-      "asset": "75a6c.svg",
+      "asset": "75a6c.png",
       "x": 1186.357,
       "y": 958.7085,
       "w": 27.574,
@@ -2366,7 +2366,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "286:276",
-      "asset": "cce0a.svg",
+      "asset": "cce0a.png",
       "x": 862.9775000000001,
       "y": 958.759,
       "w": 12.255,
@@ -2786,7 +2786,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:348",
-      "asset": "9040f.svg",
+      "asset": "9040f.png",
       "x": 987.6635,
       "y": 955.64,
       "w": 15.108,
@@ -2805,7 +2805,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:356",
-      "asset": "75a6c.svg",
+      "asset": "75a6c.png",
       "x": 1186.357,
       "y": 958.7085,
       "w": 27.574,
@@ -2824,7 +2824,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:362",
-      "asset": "cce0a.svg",
+      "asset": "cce0a.png",
       "x": 862.9775000000001,
       "y": 958.759,
       "w": 12.255,
@@ -3510,7 +3510,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "287:308",
-      "asset": "2c7dd.svg",
+      "asset": "2c7dd.png",
       "x": 1279.0,
       "y": 497.5,
       "w": 10.0,
@@ -3816,7 +3816,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:372",
-      "asset": "3fbe2.svg",
+      "asset": "3fbe2.png",
       "x": 207.3775,
       "y": 673.5315,
       "w": 6.738,
@@ -3835,7 +3835,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:380",
-      "asset": "90b08.svg",
+      "asset": "90b08.png",
       "x": 288.269,
       "y": 674.9010000000001,
       "w": 12.298,
@@ -3854,7 +3854,7 @@ window.FigmaLayouts = {
     },
     {
       "id": "288:386",
-      "asset": "62717.svg",
+      "asset": "62717.png",
       "x": 159.763,
       "y": 674.9185,
       "w": 5.466,

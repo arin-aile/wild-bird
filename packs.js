@@ -15,7 +15,7 @@
  const sizes={letter:172,music:120,soccer:110,stethoscope:146,telescope:137,chef:131,wand:157,crown:128,bow:88,cap:132,phones:155,medal:121,bandage:86,whisk:124,house:98,quill:133,flask:105,jar:98,swing:133,bottle:104};
  const pending=new Map();
  async function loadPiece(key){
- const img=await imageLoad('assets/pieces/'+key+(key==='letter'?'.svg':'.png'));
+ const img=await imageLoad('assets/pieces/'+key+'.png');
  // Bound decoded sticker memory even after browsing all sheets.
  const limit=key==='music'?1152:800;
  let texture=img;
@@ -24,7 +24,7 @@
  texture=offscreen(Math.round(img.width*scaleDown),Math.round(img.height*scaleDown));
  const brush=texture.getContext('2d');brush.imageSmoothingQuality='high';brush.drawImage(img,0,0,texture.width,texture.height);
  }
- assets[key+(key==='letter'?'.svg':'.png')]=texture;
+ assets[key+'.png']=texture;
  return {w:img.naturalWidth,h:img.naturalHeight};
  }
  function getPiece(key){
@@ -32,7 +32,7 @@
  return pending.get(key);
  }
  async function templateFor(key){
- const asset=key+(key==='letter'?'.svg':'.png');
+ const asset=key+'.png';
  if(!sizes[key])return Object.values(frameIds).flatMap(ids=>FigmaLayouts[ids[mobile?1:0]]).find(s=>s.asset===asset);
  const {w,h}=await getPiece(key),k=sizes[key]*(mobile?.434:1)/Math.max(w,h);
  if(key==='music')return {asset,w:120*(mobile?.434:1),h:118*(mobile?.434:1),angle:0,crop:{left:-1.6,top:-23.55,w:104.93,h:144.84}};return {asset,w:w*k,h:h*k,angle:0};
@@ -45,11 +45,11 @@
  <button id="packClose" aria-label="스티커 팩 닫기"></button>
  <div id="pieces"></div>
  <footer><span>누르거나 사진으로 끌어 놓기</span><button id="undoPiece">되돌리기</button>
- <button id="prevSheet" aria-label="이전 스티커"><img src="assets/prev.svg?v=2" alt=""></button><span id="count" aria-live="polite"></span><button id="nextSheet" aria-label="다음 스티커"><img src="assets/next.svg" alt=""></button></footer>
+ <button id="prevSheet" aria-label="이전 스티커"><img src="assets/prev.png?v=2" alt=""></button><span id="count" aria-live="polite"></span><button id="nextSheet" aria-label="다음 스티커"><img src="assets/next.png" alt=""></button></footer>
  </section><button id="discard" aria-label="선택한 스티커 삭제" hidden>×</button>`;
  $('stage').append(ui);
  const sheet=$('sheet'),launch=$('packOpen'),remove=$('discard'),undo=$('undoPiece');
- let current=0,history=[],lastMode,ghost;
+ let current=0,history=[],lastMode,ghost,warmed=false;
  let motion;
  // The sheet unrolls from the tab: a diagonal fold sweeps left→right while the
  // not-yet-flat edge stays rolled over, showing the paper's back, then flattens.
@@ -115,6 +115,8 @@
  }
  function sync(){
  ui.hidden=state!=='done';
+ // Warm every sticker as soon as the result shows, so sheets never fill in piece by piece.
+ if(!ui.hidden&&!warmed){warmed=true;for(const k of Object.keys(sizes))getPiece(k).catch(()=>{})}
  if(ui.hidden||lastMode!==mobile){
  const keepOpen=!ui.hidden&&!sheet.hidden;history=[];lastMode=mobile;
  if(keepOpen){toggleSheet(true,false);show(current)}else{close(false);current=0}
