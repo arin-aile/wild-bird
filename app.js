@@ -99,7 +99,7 @@ $('dream').addEventListener('blur',()=>{setTimeout(resize,350);});
 async function getDetector(){if(!detectorPromise)detectorPromise=(async()=>{const{FilesetResolver,FaceDetector}=await import('./vendor/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks('./vendor/wasm');return FaceDetector.createFromOptions(files,{baseOptions:{modelAssetPath:'./vendor/face_detector.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.45});})().catch(e=>{detectorPromise=null;throw e;});return detectorPromise;}
 function anchorFace(){if(!photo)return;WBPlacement.arrange(stickers,{photoWidth:photo.width,photoHeight:photo.height,photoBox:photoBounds(),face,pose,mobile});}
 // Preset gallery of childhood photos (assets/gallery) instead of a device upload.
-const galleryPhotos=Array.from({length:10},(_,i)=>`assets/gallery/${String(i+1).padStart(2,'0')}.jpg`);
+const galleryPhotos=[1,2,3,4,6,7,8,9,10].map(n=>`assets/gallery/${String(n).padStart(2,"0")}.jpg`);
 $('galleryGrid').innerHTML=galleryPhotos.map((src,i)=>`<button type="button" data-src="${src}" aria-label="사진 ${i+1}"><img src="${src}" alt="" loading="lazy" decoding="async"></button>`).join('');
 function openGallery(){$('gallery').hidden=false;$('photoBox').setAttribute('aria-expanded','true');getDetector().catch(()=>{});getPoseDetector().catch(()=>{});($('galleryGrid').querySelector('.is-picked')||$('galleryGrid').firstElementChild).focus();}
 function closeGallery(){$('gallery').hidden=true;$('photoBox').setAttribute('aria-expanded','false');}
