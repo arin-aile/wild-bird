@@ -235,7 +235,7 @@ flip(cover,art.inside,960,197,696,724,p,true);
  let step=0;
  if(turn>=0){
  const elapsed=Math.max(0,now-turn);
- const starts=[0,1940,3380,4700,5980,7260,8540,9870,11300,12950],lengths=[1320,990,920,890,880,880,910,940,1030,1310];
+ const starts=[0,1366,2383,3319,4226,5130,6034,6972,7969,9103],lengths=[1056,792,736,712,704,704,728,752,824,1048];
  let i=starts.findLastIndex(v=>elapsed>=v);
  if(i!==prev){rustle();prev=i}
  const p=clamp((elapsed-starts[i])/lengths[i]);
