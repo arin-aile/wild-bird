@@ -11,7 +11,7 @@ const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned p
 const SPREADS=BOOK[1]-BOOK[0]+1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),deck=$('#deck'),bar=$('#bar'),fill=$('#progress b');
-const V='21'; // bump when assets/about is rebuilt
+const V='22'; // bump when assets/about is rebuilt
 const src=i=>`assets/about/${String(i).padStart(2,'0')}.webp?v=${V}`;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));

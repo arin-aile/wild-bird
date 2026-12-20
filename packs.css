@@ -37,3 +37,4 @@
 .mobile #packClose{transform:scale(1.45)}
 .mobile #discard{width:28px;height:28px;font-size:20px}
 @media(prefers-reduced-motion:reduce){#sheet,#sheet.closing{animation:none}}
+#roll{position:absolute;inset:0;z-index:5;pointer-events:none;filter:drop-shadow(2px 1px 2px #2b26201f)}
