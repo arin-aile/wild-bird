@@ -366,7 +366,7 @@ function update(){
  if(card)drawCard(PPT?tw(cs,turnOf(card)<=cur?1:0,2,true):tw(cs,progressOf(card),1.8));
  for(const sc of held){
    const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
-   const p=near?(PPT?tw(sc,turnOf(sc.el)<=cur?1:0,1.6,true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
+   const p=near?(PPT?tw(sc,(sc.el._b??turnOf(sc.el))<=cur?1:0,1.6,true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
    if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
  }
  if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(tw(bk,progressOf(book)*(SPREADS-1),.9)/(SPREADS-1));}
@@ -390,7 +390,8 @@ function buildStops(){
    else if(el.classList.contains('scene')){
      const pin=el.querySelector('.pin'),top=parseFloat(getComputedStyle(pin).top)||0,y0=el.offsetTop-top,y1=y0+el.offsetHeight-pin.offsetHeight;
      if(el===book)for(let k=0;k<SPREADS;k++)stops.push({el,y:y0+(y1-y0)*k/(SPREADS-1),page:k});
-     else stops.push({el,y:y1});
+     // a scene that darkens into an insight takes two turns: the page as it is, then the insight
+     else{const sc=held.find(h=>h.el===el);stops.push({el,y:y1});if(sc?.d.shade){el._b=stops.length;stops.push({el,y:y1});}}
    }
  }
  stops.forEach((st,i)=>{st.y=Math.round(Math.max(0,Math.min(max,st.y)));if(!stopOf.has(st.el))stopOf.set(st.el,i);});
