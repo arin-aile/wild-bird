@@ -24,11 +24,13 @@ const backOut=t=>{const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2;};
 // so a fast flick or a jumpy wheel no longer skips it. The auto deck keeps plain scroll-linking.
 const AUTO=new URLSearchParams(location.search).has('auto');
 const tws=new WeakMap();let unsettled=false,lastFrame=0,dtS=0;
-function tw(key,target,D=.8){
+const PPT=!AUTO&&!reduced;   // manual deck reads like slides: one scroll = one step
+let cur=0;const stopOf=new Map();const turnOf=el=>stopOf.get(el)??-1;
+function tw(key,target,D=.8,lin=false){
  if(AUTO||reduced){tws.set(key,target);return target;}
  let v=tws.get(key);if(v===undefined){tws.set(key,target);return target;}
  const d=target-v;if(Math.abs(d)<.0005){tws.set(key,target);return target;}
- const step=Math.max(1/D,Math.abs(d)*1.5)*dtS;
+ const step=(lin?1/D:Math.max(1/D,Math.abs(d)*1.5))*dtS;
  v=Math.abs(d)<=step?target:v+Math.sign(d)*step;tws.set(key,v);unsettled=true;return v;
 }
 
@@ -181,7 +183,7 @@ for(const [k,[c,h]] of Object.entries(window.ABOUT_BG_ENDS||{})){
 const nav=$('#chapters'),buttons=[];
 for(const [i,label] of Object.entries(CHAPTERS)){
  const b=document.createElement('button');b.type='button';b.textContent=label;
- b.onclick=()=>+i===0?scrollTo({top:0,behavior:reduced?'auto':'smooth'}):marks[i].scrollIntoView({behavior:reduced?'auto':'smooth'});
+ b.onclick=()=>PPT?goTo(turnOf(marks[i])):+i===0?scrollTo({top:0,behavior:reduced?'auto':'smooth'}):marks[i].scrollIntoView({behavior:reduced?'auto':'smooth'});
  nav.append(b);buttons.push([marks[i],b]);
 }
 
@@ -220,7 +222,7 @@ function reveal(){
    const top=s.getBoundingClientRect().top;
    // Slides drift up over the lower ~half of the screen; title cards write out a bit later.
    const p=s.classList.contains('title')?seg(vh-top,vh*.12,vh*.62):seg(vh-top,0,vh*.5);
-   s.style.setProperty('--p',tw(s,atEnd?1:p,.7).toFixed(3));
+   s.style.setProperty('--p',tw(s,PPT?(turnOf(s)<=cur?1:0):atEnd?1:p,.7).toFixed(3));
    // Elements follow a little behind the frame, spread over most of the way up the screen.
    if(s._els)drawBuild(s,atEnd?1:null);
  }
@@ -231,14 +233,15 @@ function reveal(){
 function drawBuild(s,end){
  const els=s._els;if(!els||!els.length)return;
  const vh=innerHeight,r=s.querySelector('.frame').getBoundingClientRect(),k=r.width/1942;
- const q=end!=null?end:seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
+ const clk=s._clk||(s._clk={});
+ const q=end!=null?(tws.set(clk,end),end):PPT?tw(clk,turnOf(s)<=cur?1:0,1.6,true):seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
  const n=els.length;
  els.forEach((el,j)=>{
    const L=el._L,o=el._o||{fx:'rise',t:[.45*j/Math.max(1,n-1),.45*j/Math.max(1,n-1)+.4]};
    const y=r.top+(L.y+Math.min(L.h*.25,120))*k;
-   const pos=end!=null?end:seg(vh-y,vh*.04,vh*.26);
+   const pos=end!=null||PPT?(end??1):seg(vh-y,vh*.04,vh*.26);
    let e=o.fx==='none'?1:Math.min(pos,seg(q,o.t[0],o.t[1]));
-   if(end!=null)tws.set(el,e);else e=tw(el,e,.6);
+   if(end!=null||PPT)tws.set(el,e);else e=tw(el,e,.6);
    if(o.fx==='none')el.style.opacity=1;else fxStyle(el,o,e,k,o.move?seg(q,o.move[0],o.move[1]):1);
    if(j===0&&s._halo)s._halo.style.opacity=smooth(e).toFixed(3);
  });
@@ -304,6 +307,7 @@ function drawBook(p){
 const hex=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16));
 const mix=(a,b,f)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,j)=>Math.round(v+(B[j]-v)*f)).join(',')})`;};
 function goPage(dir){
+ if(PPT)return step(dir);
  const span=book.offsetHeight-innerHeight,t=clamp((scrollY-book.offsetTop)/span)*(SPREADS-1);
  const target=Math.max(0,Math.min(SPREADS-1,dir>0?Math.floor(t+.02)+1:Math.ceil(t-.02)-1));
  scrollTo({top:book.offsetTop+span*target/(SPREADS-1),behavior:'smooth'});
@@ -359,10 +363,10 @@ function update(){
  for(const pair of buttons)if(pair[0].offsetTop<=y+innerHeight*.4)current=pair;
  for(const pair of buttons)pair[1].setAttribute('aria-current',String(pair===current));
  reveal();
- if(card)drawCard(tw(cs,progressOf(card),1.8));
+ if(card)drawCard(PPT?tw(cs,turnOf(card)<=cur?1:0,2.2,true):tw(cs,progressOf(card),1.8));
  for(const sc of held){
    const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
-   const p=near?tw(sc,progressOf(sc.el,.5),1.4):(r.top>0?0:1);if(!near)tws.set(sc,p);
+   const p=near?(PPT?tw(sc,turnOf(sc.el)<=cur?1:0,sc.D||(sc.D=Math.max(1.4,(sc.el.offsetHeight-sc.pin.offsetHeight)/innerHeight*.8)),true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
    if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
  }
  if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(tw(bk,progressOf(book)*(SPREADS-1),.9)/(SPREADS-1));}
@@ -374,6 +378,65 @@ addEventListener('scroll',request,{passive:true});
 addEventListener('resize',request);
 addEventListener('pointermove',e=>{if(e.clientY<70)bar.classList.remove('away');},{passive:true});
 update();
+
+// Slide-by-slide reading (manual only). Every slide is a stop, held scenes stop once they are
+// in place, the storybook stops on each spread. The wheel, a swipe or a key moves exactly one stop;
+// the travel is a short eased glide and the next gesture waits until it lands.
+const stops=[];
+function buildStops(){
+ stops.length=0;const vh=innerHeight,max=document.documentElement.scrollHeight-vh;
+ for(const el of deck.children){
+   if(el.classList.contains('slide')){const h=el.offsetHeight;stops.push({el,y:h>vh?el.offsetTop:el.offsetTop+h/2-vh/2});}
+   else if(el.classList.contains('scene')){
+     const pin=el.querySelector('.pin'),top=parseFloat(getComputedStyle(pin).top)||0,y0=el.offsetTop-top,y1=y0+el.offsetHeight-pin.offsetHeight;
+     if(el===book)for(let k=0;k<SPREADS;k++)stops.push({el,y:y0+(y1-y0)*k/(SPREADS-1),page:k});
+     else stops.push({el,y:y1});
+   }
+ }
+ stops.forEach((st,i)=>{st.y=Math.round(Math.max(0,Math.min(max,st.y)));if(!stopOf.has(st.el))stopOf.set(st.el,i);});
+}
+let gliding=0,lockUntil=0;
+function glide(to){
+ cancelAnimationFrame(gliding);const from=scrollY,d=to-from,dur=Math.min(1000,480+Math.abs(d)/innerHeight*160),t0=performance.now();
+ if(Math.abs(d)<1){request();return;}
+ const f=t=>{const k=Math.min(1,(t-t0)/dur);scrollTo(0,from+d*inOut(k));if(k<1)gliding=requestAnimationFrame(f);else gliding=0;};
+ gliding=requestAnimationFrame(f);
+}
+function goTo(i){
+ buildStops();i=Math.max(0,Math.min(stops.length-1,i));
+ cur=i;glide(stops[i].y);request();
+}
+function step(dir){
+ if(performance.now()<lockUntil)return;
+ lockUntil=performance.now()+650;goTo(cur+dir);
+}
+if(PPT){
+ document.documentElement.classList.add('ppt');
+ buildStops();
+ let quietAt=0;
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey)return;e.preventDefault();
+   const now=performance.now(),gap=now-quietAt;quietAt=now;
+   if(Math.abs(e.deltaY)<4&&Math.abs(e.deltaX)<4)return;
+   // a trackpad's inertia keeps firing after the flick: only a fresh gesture (after a pause) or a hard push turns again
+   if(gliding||now<lockUntil)return;
+   if(gap<120&&Math.abs(e.deltaY)<40)return;
+   step(Math.sign(e.deltaY||e.deltaX));
+ },{passive:false});
+ let ty=null;
+ addEventListener('touchstart',e=>{ty=e.touches.length===1?e.touches[0].clientY:null;},{passive:true});
+ addEventListener('touchmove',e=>{if(ty!=null)e.preventDefault();},{passive:false});
+ addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>36)step(Math.sign(d));});
+ addEventListener('keydown',e=>{
+   const k=e.key;
+   if(['ArrowDown','PageDown',' ','ArrowUp','PageUp','Home','End'].includes(k)){
+     e.preventDefault();
+     if(k==='Home')return goTo(0);if(k==='End')return goTo(stops.length-1);
+     step(k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey)?-1:1);
+   }
+ });
+ addEventListener('resize',()=>{buildStops();if(!gliding)scrollTo(0,stops[cur]?.y??0);});
+}
 
 // Standalone page (reached only by URL, e.g. /about.html): no way back to the diary web.
 addEventListener('keydown',e=>{
