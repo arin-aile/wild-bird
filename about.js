@@ -78,7 +78,7 @@ function slide(i){
      im._L=L;if(step)im._o=spec.L[L.n];
      frame.append(im);els.push(im);
    }
-   s._els=els;
+   s._els=els;s._spec=spec;
    if(step&&spec.halo){const g=document.createElement('div');g.className='halo';frame.insertBefore(g,els[0]);s._halo=g;}
  }
  const vids=VIDEOS.filter(v=>v.sec===i);
@@ -124,7 +124,7 @@ const FX=window.ABOUT_FX||{};
 const seq=(names,a,b,fx)=>{const step=(b-a)/names.length;return Object.fromEntries(names.map((k,j)=>[k,{fx,t:[a+step*j,Math.min(b,a+step*(j+1.7))]}]));};
 const range=(p,n)=>Array.from({length:n},(_,j)=>p+(j+1));
 const HOLD={
- 3:{len:70,L:{card1:{fx:'rise',t:[0,.16]},card2:{fx:'rise',t:[.12,.3]},photo:{fx:'sweep',t:[.3,.56]},ive:{fx:'land',t:[.54,.74]},head:{fx:'none'}}},
+ 3:{len:70,split:.3,slow:3.2,L:{card1:{fx:'rise',t:[0,.16]},card2:{fx:'rise',t:[.12,.3]},photo:{fx:'sweep',t:[.3,.56]},ive:{fx:'land',t:[.54,.74]},head:{fx:'none'}}},
  8:{len:110,L:{line1:{fx:'wipe',t:[0,.38]},line2:{fx:'wipe',t:[.4,.78]},...seq(range('i',5),0,.38,'rise'),...seq(['i6','i7','i8','i9','i10'],.4,.78,'rise')}},
  15:{len:70,L:{left:{fx:'rise',t:[0,.2]},arrow:{fx:'slide',t:[.22,.38]},right:{fx:'rise',t:[.38,.62]}}},
  20:{len:100,merge:21,shade:[.04,.4],L:{head:{fx:'none'},text:{fx:'rise',t:[.36,.62]}}},
@@ -237,7 +237,7 @@ function drawBuild(s,end){
  const els=s._els;if(!els||!els.length)return;
  const vh=innerHeight,r=s.querySelector('.frame').getBoundingClientRect(),k=r.width/1942;
  const clk=s._clk||(s._clk={});
- const q=end!=null?(tws.set(clk,end),end):PPT?tw(clk,turnOf(s)<=cur?1:0,1.2,true):seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
+ const q=end!=null?(tws.set(clk,end),end):PPT?(s._b!=null?tw(clk,cur>=s._b?1:turnOf(s)<=cur?s._spec.split:0,cur>=s._b?s._spec.slow:1.6,true):tw(clk,turnOf(s)<=cur?1:0,1.2,true)):seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
  const n=els.length;
  els.forEach((el,j)=>{
    const L=el._L,o=el._o||{fx:'rise',t:[.45*j/Math.max(1,n-1),.45*j/Math.max(1,n-1)+.4]};
@@ -389,7 +389,7 @@ const stops=[];
 function buildStops(){
  stops.length=0;const vh=innerHeight,max=document.documentElement.scrollHeight-vh;
  for(const el of deck.children){
-   if(el.classList.contains('slide'))stops.push({el,y:el.offsetTop});
+   if(el.classList.contains('slide')){stops.push({el,y:el.offsetTop});if(el._spec?.split){el._b=stops.length;stops.push({el,y:el.offsetTop});}}
    else if(el.classList.contains('scene')){
      const pin=el.querySelector('.pin'),top=parseFloat(getComputedStyle(pin).top)||0,y0=el.offsetTop-top,y1=y0+el.offsetHeight-pin.offsetHeight;
      if(el===book)for(let k=0;k<SPREADS;k++)stops.push({el,y:y0+(y1-y0)*k/(SPREADS-1),page:k});
@@ -424,6 +424,7 @@ function step(dir){
 }
 if(PPT){
  document.documentElement.classList.add('ppt');document.body.append(veil);fitMedia();
+ // a slide split in two turns: its first layers, then the rest (slower) on the next turn
  // the frame's slice keeps its proportions; its top and bottom colours fill the rest of the screen
  for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;
    el.style.setProperty('--w',WIN[i]+540);
