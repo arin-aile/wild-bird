@@ -104,3 +104,7 @@ html.auto.fading body{opacity:0}
 /* Plain slides built element by element (about.js drawBuild): positions in % of the frame. */
 .slide.build .el{position:absolute;max-width:none;opacity:0;will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.slide.build .el{opacity:1;transform:none}}
+/* Slide-by-slide reading (manual deck): every slide fills the screen on its own, as large as the
+   tallest frame allows, so neighbours never peek in above or below. */
+html.ppt{--col:min(100vw - 24px,100vh * 1942 / 1272)}
+html.ppt .slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center}

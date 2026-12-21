@@ -397,7 +397,7 @@ function buildStops(){
 }
 let gliding=0,lockUntil=0;
 function glide(to){
- cancelAnimationFrame(gliding);const from=scrollY,d=to-from,dur=Math.min(1000,480+Math.abs(d)/innerHeight*160),t0=performance.now();
+ cancelAnimationFrame(gliding);const from=scrollY,d=to-from,dur=Math.min(800,380+Math.abs(d)/innerHeight*120),t0=performance.now();
  if(Math.abs(d)<1){request();return;}
  const f=t=>{const k=Math.min(1,(t-t0)/dur);scrollTo(0,from+d*inOut(k));if(k<1)gliding=requestAnimationFrame(f);else gliding=0;};
  gliding=requestAnimationFrame(f);
@@ -408,19 +408,24 @@ function goTo(i){
 }
 function step(dir){
  if(performance.now()<lockUntil)return;
- lockUntil=performance.now()+650;goTo(cur+dir);
+ lockUntil=performance.now()+420;goTo(cur+dir);
 }
 if(PPT){
- document.documentElement.classList.add('ppt');
+ document.documentElement.classList.add('ppt');fitMedia();
+ // the frame's slice keeps its proportions; its top and bottom colours fill the rest of the screen
+ for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;if(GRAD[22]&&i in GRAD)continue;
+   el.style.background=`url(assets/about/bg/${pad(i)}.webp?v=16) center/max(100%, var(--col) * 3040 / 1942) calc(var(--col) * ${H[i]} / 1942) no-repeat,linear-gradient(${col(i,1)} 50%,${col(i,2)} 50%)`;}
  buildStops();
- let quietAt=0;
+ let quietAt=0,lastMag=0;
  addEventListener('wheel',e=>{
    if(e.ctrlKey)return;e.preventDefault();
    const now=performance.now(),gap=now-quietAt;quietAt=now;
    if(Math.abs(e.deltaY)<4&&Math.abs(e.deltaX)<4)return;
    // a trackpad's inertia keeps firing after the flick: only a fresh gesture (after a pause) or a hard push turns again
+   const mag=Math.abs(e.deltaY||e.deltaX),push=mag>lastMag*1.6+8;lastMag=mag;
    if(gliding||now<lockUntil)return;
-   if(gap<120&&Math.abs(e.deltaY)<40)return;
+   // inertia decays steadily; a new flick shows up as a pause or a sudden jump in strength
+   if(gap<150&&!push)return;
    step(Math.sign(e.deltaY||e.deltaX));
  },{passive:false});
  let ty=null;
