@@ -5,6 +5,9 @@ addEventListener('pageshow',()=>scrollTo(0,0));
 scrollTo(0,0);
 // Section heights of the Figma deck (frame 1592:2466, 1942px wide), exported to assets/about/NN.webp.
 const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1160,429,1191,1272,360,1080,1080,1080,1080,1080,891,1031,446,1080,1080,1080,1080,1162,420,1080,1131,1080,1080,978,1188,410,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,463,1080,1157,1157,1157,1157,1157,1080,1080,1080,1135,1141,447,1177,632];
+// Slide reading shows every frame as a 16:9 screen: the 1080px window of the frame (its top, in
+// Figma px; negative = padded) that holds its content — frames were stretched only for scrolling.
+const WIN=[38,-353,10,0,0,-353,0,0,0,-63,-127,0,-18,0,-326,0,0,-360,0,0,0,0,0,-94,-24,-317,0,0,0,0,16,-330,0,25,0,0,-51,0,-335,0,0,0,0,0,0,0,0,0,45,-308,0,0,0,0,3,0,0,0,0,24,57,-316,0,-224];
 const CHAPTERS={0:'Cover',1:'Background',5:'About IVE',14:'Concept',25:'Wild Bird',31:'Design Plan',38:'Main Story',49:'Promotion',61:'Credit'};
 const CARD=[32,33];                 // Figma 88 → 89: the left card moves to the centre and gets the sticker
 const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned page by page
@@ -363,10 +366,10 @@ function update(){
  for(const pair of buttons)if(pair[0].offsetTop<=y+innerHeight*.4)current=pair;
  for(const pair of buttons)pair[1].setAttribute('aria-current',String(pair===current));
  reveal();
- if(card)drawCard(PPT?tw(cs,turnOf(card)<=cur?1:0,2,true):tw(cs,progressOf(card),1.8));
+ if(card)drawCard(PPT?tw(cs,(card._b??turnOf(card))<=cur?1:0,2,true):tw(cs,progressOf(card),1.8));
  for(const sc of held){
    const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
-   const p=near?(PPT?tw(sc,(sc.el._b??turnOf(sc.el))<=cur?1:0,1.6,true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
+   const p=near?(PPT?tw(sc,(sc.el._b??turnOf(sc.el))<=cur?1:0,sc.i===62?3.2:1.6,true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
    if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
  }
  if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(tw(bk,progressOf(book)*(SPREADS-1),.9)/(SPREADS-1));}
@@ -386,12 +389,12 @@ const stops=[];
 function buildStops(){
  stops.length=0;const vh=innerHeight,max=document.documentElement.scrollHeight-vh;
  for(const el of deck.children){
-   if(el.classList.contains('slide')){const h=el.offsetHeight;stops.push({el,y:h>vh?el.offsetTop:el.offsetTop+h/2-vh/2});}
+   if(el.classList.contains('slide'))stops.push({el,y:el.offsetTop});
    else if(el.classList.contains('scene')){
      const pin=el.querySelector('.pin'),top=parseFloat(getComputedStyle(pin).top)||0,y0=el.offsetTop-top,y1=y0+el.offsetHeight-pin.offsetHeight;
      if(el===book)for(let k=0;k<SPREADS;k++)stops.push({el,y:y0+(y1-y0)*k/(SPREADS-1),page:k});
-     // a scene that darkens into an insight takes two turns: the page as it is, then the insight
-     else{const sc=held.find(h=>h.el===el);stops.push({el,y:y1});if(sc?.d.shade){el._b=stops.length;stops.push({el,y:y1});}}
+     // a scene that darkens into an insight (or the card that moves over) takes two turns: as it is, then the change
+     else{const sc=held.find(h=>h.el===el);stops.push({el,y:y1});if(sc?.d.shade||el===card){el._b=stops.length;stops.push({el,y:y1});}}
    }
  }
  stops.forEach((st,i)=>{st.y=Math.round(Math.max(0,Math.min(max,st.y)));if(!stopOf.has(st.el))stopOf.set(st.el,i);});
@@ -409,18 +412,19 @@ function goTo(i){
  gliding=1;veil.style.background=tone(st.el);veil.classList.add('on');
  setTimeout(()=>{
    scrollTo(0,st.y);cur=i;update();
-   requestAnimationFrame(()=>{veil.classList.remove('on');setTimeout(()=>{gliding=0;},180);});
+   requestAnimationFrame(()=>{veil.classList.remove('on');gliding=0;});
  },170);
 }
 function step(dir){
  if(performance.now()<lockUntil)return;
- lockUntil=performance.now()+380;goTo(cur+dir);
+ lockUntil=performance.now()+220;goTo(cur+dir);
 }
 if(PPT){
  document.documentElement.classList.add('ppt');document.body.append(veil);fitMedia();
  // the frame's slice keeps its proportions; its top and bottom colours fill the rest of the screen
- for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;if(GRAD[22]&&i in GRAD)continue;
-   el.style.background=`url(assets/about/bg/${pad(i)}.webp?v=16) center/max(100%, var(--col) * 3040 / 1942) calc(var(--col) * ${H[i]} / 1942) no-repeat,linear-gradient(${col(i,1)} 50%,${col(i,2)} 50%)`;}
+ for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;
+   el.style.setProperty('--w',WIN[i]+540);
+   if(!(GRAD[22]&&i in GRAD))el.style.background=`url(assets/about/bg/${pad(i)}.webp?v=16) center calc(50vh - ${WIN[i]+540} * var(--col) / 1942)/max(100%, var(--col) * 3040 / 1942) calc(var(--col) * ${H[i]} / 1942) no-repeat,linear-gradient(${col(i,1)} 50%,${col(i,2)} 50%)`;}
  buildStops();
  let quietAt=0,lastMag=0;
  addEventListener('wheel',e=>{
@@ -431,7 +435,8 @@ if(PPT){
    const mag=Math.abs(e.deltaY||e.deltaX),push=mag>lastMag*1.6+8;lastMag=mag;
    if(gliding||now<lockUntil)return;
    // inertia decays steadily; a new flick shows up as a pause or a sudden jump in strength
-   if(gap<150&&!push)return;
+   const notch=Math.abs(e.wheelDeltaY)>=120&&e.wheelDeltaY%120===0;   // a mouse wheel click, not a trackpad
+   if(!notch&&gap<150&&!push)return;
    step(Math.sign(e.deltaY||e.deltaX));
  },{passive:false});
  let ty=null;

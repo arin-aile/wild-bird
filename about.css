@@ -106,7 +106,9 @@ html.auto.fading body{opacity:0}
 @media(prefers-reduced-motion:reduce){.slide.build .el{opacity:1;transform:none}}
 /* Slide-by-slide reading (manual deck): every slide fills the screen on its own, as large as the
    tallest frame allows, so neighbours never peek in above or below. */
-html.ppt{--col:min(100vw - 24px,100vh * 1942 / 1272)}
-html.ppt .slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+html.ppt{--col:min(100vw - 24px,100vh * 1942 / 1080)}
+html.ppt .slide{height:100vh}
+html.ppt .slide .frame{margin-top:calc(50vh - var(--w) * var(--col) / 1942)}
+html.ppt .band{display:none}
 #veil{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .17s ease}
 #veil.on{opacity:1}
