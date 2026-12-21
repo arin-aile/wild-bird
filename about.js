@@ -19,6 +19,18 @@ const inOut=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 const smooth=t=>t*t*(3-2*t);
 const easeOut=t=>1-(1-t)**3;
 const backOut=t=>{const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2;};
+// Manual reading: scrolling only sets where a motion should be; the motion itself plays toward it
+// at its own pace (a full run takes at least D seconds, quicker to catch up when far behind),
+// so a fast flick or a jumpy wheel no longer skips it. The auto deck keeps plain scroll-linking.
+const AUTO=new URLSearchParams(location.search).has('auto');
+const tws=new WeakMap();let unsettled=false,lastFrame=0,dtS=0;
+function tw(key,target,D=.8){
+ if(AUTO||reduced){tws.set(key,target);return target;}
+ let v=tws.get(key);if(v===undefined){tws.set(key,target);return target;}
+ const d=target-v;if(Math.abs(d)<.0005){tws.set(key,target);return target;}
+ const step=Math.max(1/D,Math.abs(d)*1.5)*dtS;
+ v=Math.abs(d)<=step?target:v+Math.sign(d)*step;tws.set(key,v);unsettled=true;return v;
+}
 
 // Page background designed in Figma (1597:1056): one slice per frame, centred behind it at
 // 3040/1942 x the column width (assets/about/bg, colours in assets/about/edges.js).
@@ -199,7 +211,7 @@ const loader=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting
 // screen, and back again when scrolling up — so it repeats for every visitor, no reload.
 const onScreen=new Set();
 const io=new IntersectionObserver(es=>{for(const e of es){
- if(e.isIntersecting)onScreen.add(e.target);else{onScreen.delete(e.target);const q=e.boundingClientRect.top>0?0:1;e.target.style.setProperty('--p',q);if(e.target._els)drawBuild(e.target,q);}
+ if(e.isIntersecting)onScreen.add(e.target);else{onScreen.delete(e.target);const q=e.boundingClientRect.top>0?0:1;tws.set(e.target,q);e.target.style.setProperty('--p',q);if(e.target._els)drawBuild(e.target,q);}
 }request();});
 document.querySelectorAll('.slide').forEach(s=>{loader.observe(s);if(!s.classList.contains('first')){s.style.setProperty('--p',0);if(s._els)drawBuild(s,0);io.observe(s);}});
 function reveal(){
@@ -208,7 +220,7 @@ function reveal(){
    const top=s.getBoundingClientRect().top;
    // Slides drift up over the lower ~half of the screen; title cards write out a bit later.
    const p=s.classList.contains('title')?seg(vh-top,vh*.12,vh*.62):seg(vh-top,0,vh*.5);
-   s.style.setProperty('--p',atEnd?1:p.toFixed(3));
+   s.style.setProperty('--p',tw(s,atEnd?1:p,.7).toFixed(3));
    // Elements follow a little behind the frame, spread over most of the way up the screen.
    if(s._els)drawBuild(s,atEnd?1:null);
  }
@@ -225,7 +237,8 @@ function drawBuild(s,end){
    const L=el._L,o=el._o||{fx:'rise',t:[.45*j/Math.max(1,n-1),.45*j/Math.max(1,n-1)+.4]};
    const y=r.top+(L.y+Math.min(L.h*.25,120))*k;
    const pos=end!=null?end:seg(vh-y,vh*.04,vh*.26);
-   const e=o.fx==='none'?1:Math.min(pos,seg(q,o.t[0],o.t[1]));
+   let e=o.fx==='none'?1:Math.min(pos,seg(q,o.t[0],o.t[1]));
+   if(end!=null)tws.set(el,e);else e=tw(el,e,.6);
    if(o.fx==='none')el.style.opacity=1;else fxStyle(el,o,e,k,o.move?seg(q,o.move[0],o.move[1]):1);
    if(j===0&&s._halo)s._halo.style.opacity=smooth(e).toFixed(3);
  });
@@ -338,6 +351,7 @@ function progressOf(el,lead=0){
 }
 function update(){
  ticking=false;
+ const now=performance.now();dtS=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;lastFrame=now;
  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
  fill.style.transform=`scaleX(${max>0?y/max:0})`;
  if(Math.abs(y-lastY)>6){bar.classList.toggle('away',y>lastY&&y>120);lastY=y;}
@@ -345,13 +359,15 @@ function update(){
  for(const pair of buttons)if(pair[0].offsetTop<=y+innerHeight*.4)current=pair;
  for(const pair of buttons)pair[1].setAttribute('aria-current',String(pair===current));
  reveal();
- if(card)drawCard(progressOf(card));
+ if(card)drawCard(tw(cs,progressOf(card),1.8));
  for(const sc of held){
    const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
-   const p=near?progressOf(sc.el,.5):(r.top>0?0:1);
+   const p=near?tw(sc,progressOf(sc.el,.5),1.4):(r.top>0?0:1);if(!near)tws.set(sc,p);
    if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
  }
- if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(progressOf(book));}
+ if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(tw(bk,progressOf(book)*(SPREADS-1),.9)/(SPREADS-1));}
+ // keep playing until every motion has reached the scroll position
+ if(unsettled){unsettled=false;request();}else lastFrame=0;
 }
 const request=()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}};
 addEventListener('scroll',request,{passive:true});
