@@ -401,7 +401,7 @@ function buildStops(){
 }
 // Slides change like a presentation: a quick dip through the next slide's colour, a cut, and
 // only then does the new slide build. Spreads of the storybook just turn the page.
-let gliding=0,lockUntil=0;
+let gliding=0,lockUntil=0,pastEnd=0;
 const veil=document.createElement('div');veil.id='veil';
 const tone=el=>col(+el.dataset.i,1);
 function goTo(i){
@@ -417,7 +417,10 @@ function goTo(i){
 }
 function step(dir){
  if(performance.now()<lockUntil)return;
- lockUntil=performance.now()+220;goTo(cur+dir);
+ lockUntil=performance.now()+220;
+ // at the end of the deck, two more turns down start it over from the cover
+ if(dir>0&&cur>=stops.length-1){if(++pastEnd>=2){pastEnd=0;goTo(0);}return;}
+ pastEnd=0;goTo(cur+dir);
 }
 if(PPT){
  document.documentElement.classList.add('ppt');document.body.append(veil);fitMedia();
