@@ -5,9 +5,11 @@ addEventListener('pageshow',()=>scrollTo(0,0));
 scrollTo(0,0);
 // Section heights of the Figma deck (frame 1592:2466, 1942px wide), exported to assets/about/NN.webp.
 const H=[1156,374,1096,1080,1080,374,1080,1080,1080,954,826,1080,1043,1160,429,1191,1272,360,1080,1080,1080,1080,1080,891,1031,446,1080,1080,1080,1080,1162,420,1080,1131,1080,1080,978,1188,410,1080,1080,1080,1080,1080,1080,1080,1080,1080,1172,463,1080,1157,1157,1157,1157,1157,1080,1080,1080,1135,1141,447,1177,632];
-// Slide reading shows every frame as a 16:9 screen: the 1080px window of the frame (its top, in
-// Figma px; negative = padded) that holds its content — frames were stretched only for scrolling.
-const WIN=[38,-353,10,0,0,-353,0,0,0,-63,-127,0,-18,0,-326,0,0,-360,0,0,0,0,0,-94,-24,-317,0,0,0,0,16,-330,0,25,0,0,-51,0,-335,0,0,0,0,0,0,0,0,0,45,-308,0,0,0,0,3,0,0,0,0,24,57,-316,0,-224];
+// Slide reading lays every frame out as in the 16:9 deck (Figma 2719:954): scale and top-left of the
+// 1942px web frame inside a 1920x1080 screen. Title cards and frames without a 16:9 twin sit centred.
+// top and bottom edge colours of each frame image: the screen around a placed frame continues them
+const EDGE=[["fdfeff","fafcfe"],["ffffff","ffffff"],["fefefe","eceef0"],["b5a6ab","bec6ce"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["ffffff","ffffff"],["ffffff","eceef0"],["eceef0","eceef0"],["0c0c0c","0c0c0c"],["0c0c0c","0c0c0c"],["0c0c0c","0c0c0c"],["010101","010101"],["0c0c0c","0c0c0c"],["000000","000000"],["000000","000000"],["000000","000000"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["ffffff","ffffff"],["ffffff","eceef0"],["eceef0","eceef0"],["e5e8ed","d1c9cd"],["e5e9ed","839eab"],["eceef0","eceef0"],["eceef0","eceef0"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["000000","000000"],["ebedee","ebedee"],["eceef0","ffffff"],["ffffff","ffffff"],["ffffff","ffffff"],["ffffff","ffffff"],["ffffff","ffffff"],["ffffff","ffffff"],["ccdae6","c4d3df"],["cfdde9","cfdbe6"],["f4f8fc","fffffd"],["ffffff","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["eceef0","eceef0"],["000000","000000"]];
+const FIT=[[1,-11,-38],[1,-11,326],[1.0,38,38],[1,-11,0],[1.0,34,38],[1,-11,365],[1,-11,0],[1.0,26,38],[1.0,26,38],[1.0,22,98],[1.0,12,228],[1.0,14,38],[1.0,14,38],[1.0,10,86],[1,-11,311],[1.0,6,38],[1,-11,0],[1,-11,319],[1.11,-88,-27],[1,-11,-58],[1,-11,0],[1,-11,0],[1.0,-6,-30],[1,-11,130],[1.0,-10,132],[1,-11,296],[1.0,-16,38],[1.0,-14,38],[1.0,-18,38],[0.75,180,158],[1.0,-22,38],[1,-11,316],[0.89,80,99],[0.89,80,99],[1,-11,0],[1,-11,0],[1.0,-36,102],[1.0,-36,38],[1,-11,305],[1.0,22,34],[1.0,24,36],[1.0,20,34],[1.0,8,38],[1.0,16,38],[1.0,14,36],[1.0,12,38],[1.0,10,36],[1.0,10,38],[1.0,-4,-8],[1,-11,303],[1.0,2,36],[0.99,-1,40],[1.0,-6,36],[0.99,-5,40],[0.99,-9,40],[0.99,-9,40],[0.99,-1,36],[0.98,-4,46],[0.96,13,46],[0.99,1,-12],[1.0,-8,-26],[1,-11,283],[1.0,-26,38],[1,-11,391]];
 const CHAPTERS={0:'Cover',1:'Background',5:'About IVE',14:'Concept',25:'Wild Bird',31:'Design Plan',38:'Main Story',49:'Promotion',61:'Credit'};
 const CARD=[32,33];                 // Figma 88 → 89: the left card moves to the centre and gets the sticker
 const BOOK=[40,48];                 // Figma 96 → 104: the storybook, turned page by page
@@ -251,7 +253,8 @@ function drawBuild(s,end){
 }
 
 // Videos: scale their 1942px layout to the column, play only while on screen.
-function fitMedia(){const f=document.querySelector('.slide .frame');if(f)document.documentElement.style.setProperty('--k',f.clientWidth/1942);}
+function fitMedia(){const f=document.querySelector('.slide .frame');if(f)document.documentElement.style.setProperty('--k',f.clientWidth/1942);
+ for(const m of document.querySelectorAll('.slide .media')){const fr=m.closest('.frame');fr.closest('.slide').style.setProperty('--k',fr.clientWidth/1942);}}
 fitMedia();addEventListener('resize',fitMedia);
 const vio=new IntersectionObserver(es=>{for(const e of es)for(const v of e.target.querySelectorAll('video')){
  if(e.isIntersecting){if(v.dataset.src){v.src=v.dataset.src;delete v.dataset.src;}v.play().catch(()=>{});}
@@ -427,8 +430,26 @@ if(PPT){
  // a slide split in two turns: its first layers, then the rest (slower) on the next turn
  // the frame's slice keeps its proportions; its top and bottom colours fill the rest of the screen
  for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;
-   el.style.setProperty('--w',WIN[i]+540);
-   if(!(GRAD[22]&&i in GRAD))el.style.background=`url(assets/about/bg/${pad(i)}.webp?v=16) center calc(50vh - ${WIN[i]+540} * var(--col) / 1942)/max(100%, var(--col) * 3040 / 1942) calc(var(--col) * ${H[i]} / 1942) no-repeat,linear-gradient(${col(i,1)} 50%,${col(i,2)} 50%)`;}
+   const [fs,fx,fy]=FIT[i];el.style.setProperty('--fs',fs);el.style.setProperty('--fx',fx);el.style.setProperty('--fy',fy);
+   if(GRAD[22]&&i in GRAD)continue;
+   // the designed background travels with the frame; its edge colours fill the rest of the screen
+   el.style.background=`linear-gradient(#${EDGE[i][0]} 50%,#${EDGE[i][1]} 50%)`;
+   if(fs<1)el.classList.add('inset');}
+ // pinned scenes: move and scale their stage to the same placement
+ function fitScenes(){
+   const S=Math.min(innerWidth,innerHeight*1920/1080),u=S/1920;
+   for(const el of deck.querySelectorAll('.scene')){
+     const i=+el.dataset.i,f=FIT[i],st=el.querySelector('.stage'),pin=el.querySelector('.pin');// full-size scenes stay as they are: moving them would isolate the insight's darkening layer
+     if(!f||!st||f[0]>=1)continue;
+     if(f[0]<1&&!(GRAD[22]&&i in GRAD)){pin.style.background='#'+EDGE[i][1];pin.style.setProperty('--above','#'+EDGE[i][1]);pin.style.setProperty('--below','#'+EDGE[i][1]);st.classList.add('inset');}
+     st.style.translate='';st.style.scale='';st.style.transformOrigin='0 0';
+     const r=st.getBoundingClientRect(),pr=pin.getBoundingClientRect(),top=parseFloat(getComputedStyle(pin).top)||0;
+     const x=r.left-pr.left,y=top+r.top-pr.top,W=1942*f[0]*u;
+     st.style.translate=`${((innerWidth-S)/2+f[1]*u-x).toFixed(1)}px ${((innerHeight-S*1080/1920)/2+f[2]*u-y).toFixed(1)}px`;
+     st.style.scale=(W/r.width).toFixed(4);
+   }
+ }
+ fitScenes();fitMedia();
  buildStops();
  let quietAt=0,lastMag=0;
  addEventListener('wheel',e=>{
@@ -455,7 +476,7 @@ if(PPT){
      step(k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey)?-1:1);
    }
  });
- addEventListener('resize',()=>{buildStops();if(!gliding)scrollTo(0,stops[cur]?.y??0);});
+ addEventListener('resize',()=>{fitScenes();buildStops();if(!gliding)scrollTo(0,stops[cur]?.y??0);});
 }
 
 // Standalone page (reached only by URL, e.g. /about.html): no way back to the diary web.
