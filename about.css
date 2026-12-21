@@ -108,3 +108,5 @@ html.auto.fading body{opacity:0}
    tallest frame allows, so neighbours never peek in above or below. */
 html.ppt{--col:min(100vw - 24px,100vh * 1942 / 1272)}
 html.ppt .slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+#veil{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .17s ease}
+#veil.on{opacity:1}

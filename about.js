@@ -234,7 +234,7 @@ function drawBuild(s,end){
  const els=s._els;if(!els||!els.length)return;
  const vh=innerHeight,r=s.querySelector('.frame').getBoundingClientRect(),k=r.width/1942;
  const clk=s._clk||(s._clk={});
- const q=end!=null?(tws.set(clk,end),end):PPT?tw(clk,turnOf(s)<=cur?1:0,1.6,true):seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
+ const q=end!=null?(tws.set(clk,end),end):PPT?tw(clk,turnOf(s)<=cur?1:0,1.2,true):seg(vh-r.top,vh*.05,Math.min(r.height,vh*.9)+vh*.12);
  const n=els.length;
  els.forEach((el,j)=>{
    const L=el._L,o=el._o||{fx:'rise',t:[.45*j/Math.max(1,n-1),.45*j/Math.max(1,n-1)+.4]};
@@ -363,10 +363,10 @@ function update(){
  for(const pair of buttons)if(pair[0].offsetTop<=y+innerHeight*.4)current=pair;
  for(const pair of buttons)pair[1].setAttribute('aria-current',String(pair===current));
  reveal();
- if(card)drawCard(PPT?tw(cs,turnOf(card)<=cur?1:0,2.2,true):tw(cs,progressOf(card),1.8));
+ if(card)drawCard(PPT?tw(cs,turnOf(card)<=cur?1:0,2,true):tw(cs,progressOf(card),1.8));
  for(const sc of held){
    const r=sc.el.getBoundingClientRect(),near=r.bottom>-innerHeight*.5&&r.top<innerHeight*1.5;
-   const p=near?(PPT?tw(sc,turnOf(sc.el)<=cur?1:0,sc.D||(sc.D=Math.max(1.4,(sc.el.offsetHeight-sc.pin.offsetHeight)/innerHeight*.8)),true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
+   const p=near?(PPT?tw(sc,turnOf(sc.el)<=cur?1:0,1.6,true):tw(sc,progressOf(sc.el,.5),1.4)):(r.top>0?0:1);if(!near)tws.set(sc,p);
    if(p!==sc.p){sc.p=p;drawHeld(sc,p);}
  }
  if(book){if(book.offsetTop-y<innerHeight*3)loadBook();drawBook(tw(bk,progressOf(book)*(SPREADS-1),.9)/(SPREADS-1));}
@@ -395,23 +395,28 @@ function buildStops(){
  }
  stops.forEach((st,i)=>{st.y=Math.round(Math.max(0,Math.min(max,st.y)));if(!stopOf.has(st.el))stopOf.set(st.el,i);});
 }
+// Slides change like a presentation: a quick dip through the next slide's colour, a cut, and
+// only then does the new slide build. Spreads of the storybook just turn the page.
 let gliding=0,lockUntil=0;
-function glide(to){
- cancelAnimationFrame(gliding);const from=scrollY,d=to-from,dur=Math.min(800,380+Math.abs(d)/innerHeight*120),t0=performance.now();
- if(Math.abs(d)<1){request();return;}
- const f=t=>{const k=Math.min(1,(t-t0)/dur);scrollTo(0,from+d*inOut(k));if(k<1)gliding=requestAnimationFrame(f);else gliding=0;};
- gliding=requestAnimationFrame(f);
-}
+const veil=document.createElement('div');veil.id='veil';
+const tone=el=>col(+el.dataset.i,1);
 function goTo(i){
  buildStops();i=Math.max(0,Math.min(stops.length-1,i));
- cur=i;glide(stops[i].y);request();
+ const st=stops[i],from=stops[cur];
+ if(i===cur&&Math.abs(scrollY-st.y)<2)return;
+ if((from&&from.el===st.el)||Math.abs(scrollY-st.y)<2){cur=i;scrollTo(0,st.y);request();return;}
+ gliding=1;veil.style.background=tone(st.el);veil.classList.add('on');
+ setTimeout(()=>{
+   scrollTo(0,st.y);cur=i;update();
+   requestAnimationFrame(()=>{veil.classList.remove('on');setTimeout(()=>{gliding=0;},180);});
+ },170);
 }
 function step(dir){
  if(performance.now()<lockUntil)return;
- lockUntil=performance.now()+420;goTo(cur+dir);
+ lockUntil=performance.now()+380;goTo(cur+dir);
 }
 if(PPT){
- document.documentElement.classList.add('ppt');fitMedia();
+ document.documentElement.classList.add('ppt');document.body.append(veil);fitMedia();
  // the frame's slice keeps its proportions; its top and bottom colours fill the rest of the screen
  for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;if(GRAD[22]&&i in GRAD)continue;
    el.style.background=`url(assets/about/bg/${pad(i)}.webp?v=16) center/max(100%, var(--col) * 3040 / 1942) calc(var(--col) * ${H[i]} / 1942) no-repeat,linear-gradient(${col(i,1)} 50%,${col(i,2)} 50%)`;}
