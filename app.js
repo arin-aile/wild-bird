@@ -163,22 +163,32 @@ const translationCache=new Map();
 const dreamNames={astronaut:'Astronaut','우주비행사':'Astronaut',doctor:'Doctor','박사':'Doctor','의사':'Doctor',singer:'Singer','가수':'Singer'};
 function normalizeDream(value){return value.normalize('NFKC').trim().toLowerCase();}
 function namedTheme(value){return Object.hasOwn(dreamNames,normalizeDream(value))?dreamNames[normalizeDream(value)].toLowerCase():null;}
+// only English (Latin letters) is accepted: the translation memory sometimes answers in Chinese or Japanese
+const englishOnly=t=>typeof t==='string'&&/[A-Za-z]/.test(t)&&/^[\x20-\x7E\u00C0-\u024F\u2018-\u201D\u2013\u2014\u2026]+$/.test(t.trim());
 async function translateDream(value){
  const key=normalizeDream(value),fixed=Object.hasOwn(dreamNames,key)?dreamNames[key]:null;
  if(fixed)return fixed;
  if(/^[\x00-\x7F]+$/.test(value)&&/[A-Za-z]/.test(value))return value;
- if(translationCache.has(key))return translationCache.get(key);
- try{const saved=JSON.parse(localStorage.getItem('wild-bird-translations')||'{}');if(typeof saved[key]==='string'&&saved[key].trim())return saved[key];}catch{}
+ if(englishOnly(translationCache.get(key)))return translationCache.get(key);
+ try{const saved=JSON.parse(localStorage.getItem('wild-bird-translations')||'{}');if(englishOnly(saved[key]))return saved[key];}catch{}
  let quota=false;
  for(let attempt=0;attempt<2;attempt++){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
-   const response=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:value,langpair:'ko|en'}),{signal:controller.signal,referrerPolicy:'no-referrer'});
+   let translated=null;
+   // Google's public translate endpoint first (always answers in English), the translation memory as a fallback
+   try{const g=await (await fetch('https://translate.googleapis.com/translate_a/single?'+new URLSearchParams({client:'gtx',sl:'auto',tl:'en',dt:'t',q:value}),{signal:controller.signal,referrerPolicy:'no-referrer'})).json();
+     const t=(g?.[0]||[]).map(p=>p?.[0]||'').join('').trim();if(englishOnly(t))translated=t;}catch{}
+   if(!translated){
+   const response=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:value,langpair:'ko|en',mt:'1'}),{signal:controller.signal,referrerPolicy:'no-referrer'});
    const result=await response.json();quota=result.quotaFinished===true||+result.responseStatus===429;
    if(quota)break;
    if(!response.ok||+result.responseStatus!==200||!result.responseData?.translatedText)throw new Error('unavailable');
-   const decoder=document.createElement('textarea');decoder.innerHTML=result.responseData.translatedText;
-   const translated=decoder.value.trim();if(!translated||/[가-힣]/.test(translated))throw new Error('untranslated');
+   const decoder=document.createElement('textarea'),decode=t=>{decoder.innerHTML=t||'';return decoder.value.trim();};
+   // the main answer first, then the other candidates (machine translation preferred), English only
+   const others=(result.matches||[]).slice().sort((a,b)=>(b['created-by']==='MT!')-(a['created-by']==='MT!')||(+b.match||0)-(+a.match||0)).map(m=>m.translation);
+   translated=[result.responseData.translatedText,...others].map(decode).find(englishOnly);if(!translated)throw new Error('untranslated');
+   }
    translationCache.set(key,translated);
    try{const saved=JSON.parse(localStorage.getItem('wild-bird-translations')||'{}');saved[key]=translated;localStorage.setItem('wild-bird-translations',JSON.stringify(Object.fromEntries(Object.entries(saved).slice(-100))));}catch{}
    return translated;

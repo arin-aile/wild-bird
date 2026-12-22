@@ -432,16 +432,20 @@ if(PPT){
  // a slide split in two turns: its first layers, then the rest (slower) on the next turn
  // the frame's slice keeps its proportions; its top and bottom colours fill the rest of the screen
  // the frame's own left and right edges, continued sideways as far as the screen goes (no seams)
- function edgeBg(i,top,h){
+ function edgeBg(i,top,h,fx,fs){
    const g=a=>typeof a==='string'?`linear-gradient(#${a},#${a})`:`linear-gradient(${a.map((c,j)=>`#${c} calc(${top} + ${h} * ${((j+.5)/a.length).toFixed(4)})`).join(',')})`;
    const [L,R]=PROF[i]||[EDGE[i][0],EDGE[i][1]];
-   return `${g(L)} left/50.5% 100% no-repeat,${g(R)} right/50% 100% no-repeat`;
+   // only the side margins take the edge colours; behind the frame itself stays its plain top/bottom colour
+   // (a build fades its layers in over it, and the edge colours of a photo would show through)
+   if(fx==null)return `${g(L)} left/50.5% 100% no-repeat,${g(R)} right/50% 100% no-repeat`;
+   const lw=`max(0px,calc((100vw - var(--S)) / 2 + var(--u) * ${fx} + 2px))`,rw=`max(0px,calc((100vw + var(--S)) / 2 - var(--u) * ${fx+1942*fs} + 2px))`;
+   return `${g(L)} left top/${lw} 100% no-repeat,${g(R)} right top/${rw} 100% no-repeat,linear-gradient(#${EDGE[i][0]},#${EDGE[i][1]})`;
  }
  for(const el of deck.querySelectorAll('.slide')){const i=+el.dataset.i;
    const [fs,fx,fy]=FIT[i];el.style.setProperty('--fs',fs);el.style.setProperty('--fx',fx);el.style.setProperty('--fy',fy);
    if(GRAD[22]&&i in GRAD)continue;
    // the designed background travels with the frame; its edge colours fill the rest of the screen
-   el.style.background=edgeBg(i,`((100vh - var(--S) * 1080 / 1920) / 2 + var(--u) * ${fy})`,`(var(--u) * ${fs*H[i]})`);
+   el.style.background=edgeBg(i,`((100vh - var(--S) * 1080 / 1920) / 2 + var(--u) * ${fy})`,`(var(--u) * ${fs*H[i]})`,fx,fs);
    if(fs<1)el.classList.add('inset');}
  for(const sc of held){if(sc.d.fill||sc.i===20||!PROF[sc.i])continue;const [L,R]=PROF[sc.i],f=a=>typeof a==='string'?[a,a]:[a[0],a[a.length-1]];
    sc.pin.style.background=`${bgOf(sc.i,'var(--sh)','var(--sw)')},${edgeBg(sc.i,'0px','100%')}`;
