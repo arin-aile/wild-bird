@@ -15,13 +15,16 @@
  // Start in the first user gesture. A manual pause lasts through page turns.
  function first(event){
    if(document.body.classList.contains('is-loading'))return;
-   for(const t of starts)document.removeEventListener(t,first,true);
+   armed=false;for(const t of starts)document.removeEventListener(t,first,true);
    if(!button.contains(event.target))play();
  }
  // clicks, taps and keys can start sound (browsers do not let a wheel turn do it)
+ let armed=true;
  const starts=['click','pointerdown','keydown'];
  for(const t of starts)document.addEventListener(t,first,true);
- button.onclick=()=>audio.paused?play():audio.pause();
+ // a framed page (the exhibition diary) hands its gestures up here
+ window.wbGesture=e=>{if(armed&&audio.paused)play();armed=false;};
+ button.onclick=()=>{armed=false;audio.paused?play():audio.pause();};
  // on by default: start right away; where the browser holds sound back until a gesture, the first one starts it
  audio.preload='auto';
  audio.play().then(()=>{for(const t of starts)document.removeEventListener(t,first,true);}).catch(sync);
