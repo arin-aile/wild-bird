@@ -116,3 +116,8 @@ html.ppt .band{display:none}
 #veil.on{opacity:1}
 /* held scenes end with their stage centred on a full screen, the next slide out of sight */
 html.ppt .held{padding-bottom:calc((100vh - var(--sh)) / 2)}
+/* background music switch, top left like the diary */
+#music{position:fixed;z-index:11;left:18px;top:18px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;background:#1e1e2499;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;opacity:.75;transition:opacity .2s}
+#music:hover,#music:focus-visible{opacity:1}
+#music svg{width:20px;height:20px}
+#music[aria-pressed=true] .off{display:none}

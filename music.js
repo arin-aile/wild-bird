@@ -15,9 +15,11 @@
  // Start in the first user gesture. A manual pause lasts through page turns.
  function first(event){
    if(document.body.classList.contains('is-loading'))return;
-   document.removeEventListener('click',first,true);
+   for(const t of starts)document.removeEventListener(t,first,true);
    if(!button.contains(event.target))play();
  }
- document.addEventListener('click',first,true);
+ // clicks, taps and keys can start sound (browsers do not let a wheel turn do it)
+ const starts=['click','pointerdown','keydown'];
+ for(const t of starts)document.addEventListener(t,first,true);
  button.onclick=()=>audio.paused?play():audio.pause();
 })();
