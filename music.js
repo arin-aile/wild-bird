@@ -22,4 +22,7 @@
  const starts=['click','pointerdown','keydown'];
  for(const t of starts)document.addEventListener(t,first,true);
  button.onclick=()=>audio.paused?play():audio.pause();
+ // on by default: start right away; where the browser holds sound back until a gesture, the first one starts it
+ audio.preload='auto';
+ audio.play().then(()=>{for(const t of starts)document.removeEventListener(t,first,true);}).catch(sync);
 })();
