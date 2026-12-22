@@ -20,12 +20,13 @@
  }
  // clicks, taps and keys can start sound (browsers do not let a wheel turn do it)
  let armed=true;
- const starts=['click','pointerdown','keydown'];
+ // the diaries (index.html, display.html) start the song when the book opens, nothing earlier
+ const diary=!!window.WB_DIARY||!!document.getElementById('book');
+ const starts=diary?[]:['click','pointerdown','keydown'];
  for(const t of starts)document.addEventListener(t,first,true);
- // a framed page (the exhibition diary) hands its gestures up here
- window.wbGesture=e=>{if(armed&&audio.paused)play();armed=false;};
+ window.wbBookOpened=()=>{if(armed){armed=false;play();}};
  button.onclick=()=>{armed=false;audio.paused?play():audio.pause();};
  // on by default: start right away; where the browser holds sound back until a gesture, the first one starts it
- audio.preload='auto';
- audio.play().then(()=>{for(const t of starts)document.removeEventListener(t,first,true);}).catch(sync);
+ if(!diary)audio.preload='auto';
+ if(!diary)audio.play().then(()=>{for(const t of starts)document.removeEventListener(t,first,true);}).catch(sync);
 })();

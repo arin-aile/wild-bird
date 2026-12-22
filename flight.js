@@ -14,8 +14,10 @@
  const canvas=root.firstChild,g=canvas.getContext('2d'),open=$('openBook'),skip=$('skipBook');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let ended=false,turn=-1,clock=0,ac,art,mode,rafId,prev=-1;
+ // the song starts as the diary opens (in display.html it plays in the page around this one)
+ const songOn=()=>{try{(window.wbBookOpened||(parent!==window&&parent.wbBookOpened))?.();}catch{}};
  function finish(){
- ended=true;cancelAnimationFrame(rafId);root.remove();stage.inert=false;
+ songOn();ended=true;cancelAnimationFrame(rafId);root.remove();stage.inert=false;
  document.body.classList.remove('opening','landing');ac?.close();canvas.width=1;
  window.removeEventListener('resize',resizeFlight);
  const zap=v=>{if(!v||v===blankLeft)return;if(v instanceof HTMLCanvasElement){v.width=v.height=0;return}if(Array.isArray(v))v.forEach(zap);else if(typeof v==='object'&&!(v instanceof HTMLImageElement))Object.values(v).forEach(zap)};zap(art);zap(banks);
@@ -32,6 +34,7 @@
  const n=ac.createBufferSource();n.buffer=turnBuffer;n.connect(ac.destination);n.start();
  }
  open.onclick=()=>{
+ songOn();
  if(reduced)return finish();
  try{ac=new AudioContext()}catch{}
  turnSound.then(b=>b&&ac?.decodeAudioData(b.slice(0))).then(x=>{if(x)turnBuffer=x}).catch(()=>{});
